@@ -142,34 +142,53 @@ final class AppModel {
     }
 
     func moveToTrash(_ node: FileNode) {
-        guard mayTrash(node), trash(node.url) else { return }
+        guard mayTrash(node), !trash([node.url]).isEmpty else { return }
         removeFromTree(node)
     }
 
     func remove(app: FileNode?, leftovers: [URL]) {
-        // Erst die App: Scheitert das oder wird abgebrochen, bleiben ihre Einstellungen erhalten.
-        if let app {
-            guard mayTrash(app), trash(app.url) else { return }
-            removeFromTree(app)
-        }
-        for url in leftovers where trash(url) {
-            if let node = node(at: url) { removeFromTree(node) }
+        if let app, !mayTrash(app) { return }
+        let appURL = app?.url
+        for url in trash((appURL.map { [$0] } ?? []) + leftovers, required: appURL) {
+            if url == appURL, let app {
+                removeFromTree(app)
+            } else if let node = node(at: url) {
+                removeFromTree(node)
+            }
         }
     }
 
-    private func trash(_ url: URL) -> Bool {
-        do {
-            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
-            return true
-        } catch let error as CocoaError where error.code == .fileWriteNoPermission {
-            // Verknüpfungen nie an den Finder geben: Er könnte das Ziel statt der Verknüpfung löschen.
-            let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
-            if isLink { errorMessage = error.localizedDescription; return false }
-            return trashWithFinder(url)
-        } catch {
-            errorMessage = error.localizedDescription
-            return false
+    /// Legt alles in den Papierkorb und gibt zurück, was tatsächlich weg ist.
+    /// Was Administratorrechte braucht, geht gesammelt an den Finder, damit nur einmal bestätigt werden muss.
+    /// Scheitert `required` (die App), bleibt der Rest erhalten.
+    private func trash(_ urls: [URL], required: URL? = nil) -> [URL] {
+        var done: [URL] = []
+        var needsAdmin: [URL] = []
+        for (index, url) in urls.enumerated() {
+            do {
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+                done.append(url)
+            } catch let error as CocoaError where error.code == .fileWriteNoPermission {
+                // Verknüpfungen nie an den Finder geben: Er könnte das Ziel statt der Verknüpfung löschen.
+                let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
+                if isLink {
+                    errorMessage = error.localizedDescription
+                } else if url == required {
+                    // Die App selbst braucht den Finder: alles zusammen übergeben. Wird abgebrochen, bleibt alles.
+                    let rest = urls[index...].filter {
+                        (try? $0.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != true
+                    }
+                    let removed = trashWithFinder(Array(rest))
+                    return removed.contains(url) ? done + removed : done
+                } else {
+                    needsAdmin.append(url)
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+                if url == required { return done }
+            }
         }
+        return needsAdmin.isEmpty ? done : done + trashWithFinder(needsAdmin)
     }
 
     /// Der Eintrag im eingelesenen Baum, falls er dazugehört.
@@ -208,16 +227,20 @@ final class AppModel {
 
     /// Für Objekte, die dem Administrator gehören: Der Finder fragt selbst nach dem Passwort.
     /// SpaceGlance sieht das Passwort nie.
-    private func trashWithFinder(_ url: URL) -> Bool {
-        let path = url.path
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-        let source = "tell application \"Finder\" to delete (POSIX file \"\(path)\" as alias)"
+    private func trashWithFinder(_ urls: [URL]) -> [URL] {
+        let files = urls.map { url -> String in
+            let path = url.path
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "\"", with: "\\\"")
+            return "(POSIX file \"\(path)\" as alias)"
+        }
+        let source = "tell application \"Finder\" to delete {\(files.joined(separator: ", "))}"
         var failure: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&failure)
 
-        // Nur aus der Liste nehmen, wenn das Objekt wirklich weg ist.
-        if !FileManager.default.fileExists(atPath: url.path) { return true }
+        // Nur das aus der Liste nehmen, was wirklich weg ist.
+        let removed = urls.filter { !FileManager.default.fileExists(atPath: $0.path) }
+        if removed.count == urls.count { return removed }
 
         switch failure?[NSAppleScript.errorNumber] as? Int {
         case -128:      // im Passwortfenster abgebrochen
@@ -226,9 +249,9 @@ final class AppModel {
             errorMessage = "Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern."
         default:
             errorMessage = failure?[NSAppleScript.errorMessage] as? String
-                ?? "Der Finder konnte das Objekt nicht in den Papierkorb legen."
+                ?? "Der Finder konnte nicht alles in den Papierkorb legen."
         }
-        return false
+        return removed
     }
 
     // MARK: Dateiarten
