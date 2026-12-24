@@ -104,8 +104,14 @@ final class AppModel {
 
     func moveToTrash(_ node: FileNode) {
         guard node !== root else { return }
+        let url = node.url
         do {
-            try FileManager.default.trashItem(at: node.url, resultingItemURL: nil)
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+        } catch let error as CocoaError where error.code == .fileWriteNoPermission {
+            // Verknüpfungen nie an den Finder geben: Er könnte das Ziel statt der Verknüpfung löschen.
+            let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
+            if isLink { errorMessage = error.localizedDescription; return }
+            guard trashWithFinder(url) else { return }
         } catch {
             errorMessage = error.localizedDescription
             return
@@ -128,6 +134,31 @@ final class AppModel {
         if let selection, selection.isInside(node) { self.selection = nil }
         node.parent?.children.removeAll { $0 === node }
         updateKinds()
+    }
+
+    /// Für Objekte, die dem Administrator gehören: Der Finder fragt selbst nach dem Passwort.
+    /// SpaceGlance sieht das Passwort nie.
+    private func trashWithFinder(_ url: URL) -> Bool {
+        let path = url.path
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+        let source = "tell application \"Finder\" to delete (POSIX file \"\(path)\" as alias)"
+        var failure: NSDictionary?
+        NSAppleScript(source: source)?.executeAndReturnError(&failure)
+
+        // Nur aus der Liste nehmen, wenn das Objekt wirklich weg ist.
+        if !FileManager.default.fileExists(atPath: url.path) { return true }
+
+        switch failure?[NSAppleScript.errorNumber] as? Int {
+        case -128:      // im Passwortfenster abgebrochen
+            break
+        case -1743:     // Steuerung des Finders nicht erlaubt
+            errorMessage = "Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern."
+        default:
+            errorMessage = failure?[NSAppleScript.errorMessage] as? String
+                ?? "Der Finder konnte das Objekt nicht in den Papierkorb legen."
+        }
+        return false
     }
 
     // MARK: Dateiarten

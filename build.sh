@@ -21,11 +21,11 @@ cp Info.plist "$APP/Contents/Info.plist"
 
 if [ "$IDENTITY" = "-" ]; then
   echo "Signiere ad hoc (ohne Zertifikat) – nur für diesen Mac."
-  codesign --force --sign - "$APP"
+  codesign --force --entitlements SpaceGlance.entitlements --sign - "$APP"
 else
   echo "Signiere mit: $IDENTITY"
   # Hardened Runtime + Zeitstempel sind Voraussetzung für die Notarisierung.
-  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
+  codesign --force --options runtime --timestamp --entitlements SpaceGlance.entitlements --sign "$IDENTITY" "$APP"
 fi
 codesign --verify --strict --verbose=2 "$APP"
 
