@@ -63,7 +63,18 @@ struct ContentView: View {
     @ViewBuilder private var detail: some View {
         if let progress = model.progress {
             VStack(spacing: 12) {
-                ProgressView()
+                if let used = model.volumeUsed, used > 0 {
+                    // Nur eine Schätzung: Schnappschüsse und gesperrte Ordner zählen zum belegten Platz,
+                    // lassen sich aber nicht einlesen. Deshalb vor dem Ende nie 100 % anzeigen.
+                    let fraction = min(Double(progress.bytes) / Double(used), 0.99)
+                    ProgressView(value: fraction) {
+                        Text("Wird eingelesen …")
+                    } currentValueLabel: {
+                        Text("etwa \(fraction.formatted(.percent.precision(.fractionLength(0))))").monospacedDigit()
+                    }
+                } else {
+                    ProgressView()
+                }
                 Text("\(progress.files.formatted()) Dateien · \(progress.bytes.byteText)").monospacedDigit()
                 if let used = model.volumeUsed {
                     Text("Laut macOS belegt: \(used.byteText)").foregroundStyle(.secondary)
