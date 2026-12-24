@@ -24,6 +24,19 @@ struct LeftoversTests {
         check("com.firma.editor", nil, id: "com.firma")                        // Kennung zu kurz
         check("com.apple.dt.Xcode", nil, id: "com.apple.dt.Xcode", name: "Xcode")
         check("Vim", nil, id: nil, name: "Vim")                                // Name zu kurz
+        func expect(_ ok: Bool, line: Int = #line) { if !ok { failed += 1; print("Zeile \(line) fehlgeschlagen") } }
+        func crash(_ entry: String) -> Bool { Leftovers.isCrashReport(entry: entry, appName: "Editor") }
+        expect(crash("Editor_86F39C9F-EAC9.plist"))
+        expect(crash("Editor-2026-12-24-101500.ips"))
+        expect(!crash("Editor-Pro-2026-12-24.ips"))
+        expect(!crash("EditorPro_86F39C9F.plist"))
+        func vendor(_ entry: String, others: Set<String> = []) -> Bool {
+            Leftovers.isVendorService(entry: entry, bundleID: "com.firma.editor", otherIDs: others)
+        }
+        expect(vendor("com.firma.Updater.wake.plist"))
+        expect(!vendor("com.firmament.updater.plist"))
+        expect(!vendor("com.firma.other.helper", others: ["com.firma.other"]))
+
         if failed > 0 { exit(1) }
         print("Alle Tests bestanden.")
     }

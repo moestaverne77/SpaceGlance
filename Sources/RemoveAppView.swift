@@ -30,7 +30,7 @@ struct RemoveAppView: View {
                     row(isOn: Binding(get: { chosen.contains(item.url) },
                                       set: { if $0 { chosen.insert(item.url) } else { chosen.remove(item.url) } }),
                         path: item.url.path, size: item.size,
-                        note: item.match == .identifier ? "Gehört zur App" : "Nur gleicher Name – bitte prüfen")
+                        note: note(for: item.match))
                 }
                 if items == nil {
                     ProgressView("Suche zugehörige Dateien …").controlSize(.small)
@@ -62,8 +62,17 @@ struct RemoveAppView: View {
         .task {
             let app = node.url
             let found = await Task.detached { Leftovers.find(for: app) }.value
-            chosen = Set(found.filter { $0.match == .identifier }.map(\.url))
+            chosen = Set(found.filter { $0.match == .identifier || $0.match == .crashReport }.map(\.url))
             items = found
+        }
+    }
+
+    private func note(for match: Leftovers.Match) -> String {
+        switch match {
+        case .identifier: "Gehört zur App"
+        case .crashReport: "Absturzbericht"
+        case .name: "Nur gleicher Name – bitte prüfen"
+        case .vendor: "Dienst desselben Herstellers – wird vielleicht noch von anderen Programmen gebraucht"
         }
     }
 

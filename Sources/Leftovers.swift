@@ -6,6 +6,8 @@ enum Leftovers {
     enum Match {
         case identifier     // trägt die eindeutige Kennung der App: vorausgewählt
         case name           // heißt nur wie die App: muss selbst angehakt werden
+        case crashReport    // Absturzbericht der App: vorausgewählt
+        case vendor         // Hintergrunddienst desselben Herstellers: muss selbst angehakt werden
     }
 
     struct Item: Identifiable, Sendable {
@@ -21,8 +23,30 @@ enum Leftovers {
         ("Preferences", false), ("Preferences/ByHost", false), ("Containers", false),
         ("Group Containers", false), ("Saved Application State", false), ("HTTPStorages", false),
         ("WebKit", false), ("Cookies", false), ("Application Scripts", false),
-        ("LaunchAgents", false), ("LaunchDaemons", false), ("PrivilegedHelperTools", false)
+        ("LaunchAgents", false), ("LaunchDaemons", false), ("PrivilegedHelperTools", false),
+        ("Application Support/CrashReporter", false), ("Logs/DiagnosticReports", false)
     ]
+
+    private static let serviceFolders: Set<String> = ["LaunchAgents", "LaunchDaemons", "PrivilegedHelperTools"]
+
+    /// Absturzberichte heißen "Name_<Kennung>.plist" oder "Name-<Datum>.ips".
+    static func isCrashReport(entry: String, appName: String) -> Bool {
+        let entry = entry.lowercased(), name = appName.lowercased()
+        if entry.hasPrefix(name + "_") { return entry.hasSuffix(".plist") }
+        return entry.hasPrefix(name + "-") && entry.hasSuffix(".ips")
+            && entry.dropFirst(name.count + 1).first?.isNumber == true
+    }
+
+    /// Dienste wie ein gemeinsamer Updater tragen nur die Kennung des Herstellers ("com.firma.").
+    static func isVendorService(entry: String, bundleID: String?, otherIDs: Set<String>) -> Bool {
+        guard let id = bundleID?.lowercased(), !id.hasPrefix("com.apple."), !otherIDs.contains(id) else { return false }
+        let parts = id.split(separator: ".")
+        guard parts.count >= 3 else { return false }
+        let entry = entry.lowercased()
+        // Dienste einer anderen installierten App gehören nicht dazu.
+        return entry.hasPrefix("\(parts[0]).\(parts[1]).")
+            && !otherIDs.contains { entry == $0 || entry.hasPrefix($0 + ".") }
+    }
 
     /// - Parameter otherIDs: Kennungen aller anderen installierten Apps, in Kleinbuchstaben.
     static func match(entry: String, bundleID: String?, appName: String, otherIDs: Set<String>) -> Match? {
@@ -60,9 +84,13 @@ enum Leftovers {
             for folder in folders {
                 let directory = library.appendingPathComponent(folder.path)
                 for entry in (try? manager.contentsOfDirectory(atPath: directory.path)) ?? [] {
-                    guard let found = match(entry: entry, bundleID: bundleID, appName: appName, otherIDs: otherIDs),
-                          found == .identifier || (folder.byName && !otherNames.contains(appName.lowercased()))
-                    else { continue }
+                    let uniqueName = !otherNames.contains(appName.lowercased())
+                    var found = match(entry: entry, bundleID: bundleID, appName: appName, otherIDs: otherIDs)
+                    if found == .name && !(folder.byName && uniqueName) { found = nil }
+                    if found == nil && uniqueName && isCrashReport(entry: entry, appName: appName) { found = .crashReport }
+                    if found == nil && serviceFolders.contains(folder.path)
+                        && isVendorService(entry: entry, bundleID: bundleID, otherIDs: otherIDs) { found = .vendor }
+                    guard let found else { continue }
                     let url = directory.appendingPathComponent(entry)
                     items.append(Item(url: url, size: size(of: url), match: found))
                 }
