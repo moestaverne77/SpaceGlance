@@ -69,7 +69,7 @@ struct HelpView: View {
                 Text("Öffne ein Laufwerk oder einen Ordner. Jede Kachel ist eine Datei, ihre Fläche entspricht dem belegten Platz.")
             }
             Section("Ansehen") {
-                Text("Ein Klick wählt eine Datei aus, ein Doppelklick vergrößert den Ordner. Klicke rechts auf eine Dateiart, um sie hervorzuheben; die Esc-Taste hebt das wieder auf.")
+                Text("Ein Klick wählt eine Datei aus, die Leertaste zeigt in der Ordnerliste eine Vorschau, ein Doppelklick vergrößert den Ordner. Klicke rechts auf eine Dateiart, um sie hervorzuheben; die Esc-Taste hebt das wieder auf.")
             }
             Section("Pakete") {
                 Text("Apps, die Fotomediathek und virtuelle Maschinen erscheinen als ein Objekt. Über „Paketinhalt anzeigen“ im Kontextmenü kannst du hineinschauen; gelöscht wird darin nichts.")

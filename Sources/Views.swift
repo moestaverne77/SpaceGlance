@@ -187,6 +187,14 @@ struct SidebarView: View {
             }
             .onChange(of: model.selection?.id) { _, id in
                 if let id { proxy.scrollTo(id) }
+                // Eine offene Vorschau folgt der Auswahl, wie im Finder.
+                if model.previewURL != nil { model.previewURL = model.selection?.url }
+            }
+            // Leertaste öffnet und schließt die Vorschau, wie im Finder.
+            .onKeyPress(.space) {
+                guard let node = model.selection else { return .ignored }
+                model.previewURL = model.previewURL == nil ? node.url : nil
+                return .handled
             }
             .overlay {
                 if model.root == nil {

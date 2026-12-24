@@ -201,6 +201,8 @@ final class AppModel {
 
     private static func label(for ext: String) -> String {
         if ext.isEmpty { return "Ohne Endung" }
+        let names = ["photoslibrary": "Fotomediathek", "vmwarevm": "Virtuelle Maschine (VMware)", "bundle": "Programmpaket"]
+        if let name = names[ext] { return "\(name) (.\(ext))" }
         if let type = UTType(filenameExtension: ext), !type.isDynamic, let text = type.localizedDescription {
             return "\(text) (.\(ext))"
         }
