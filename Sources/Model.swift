@@ -29,6 +29,7 @@ final class AppModel {
     private(set) var revision = 0
     var previewURL: URL?
     var trashCandidate: FileNode?
+    var appToRemove: FileNode?
     var errorMessage: String?
     var showFolderPicker = false
     private var kindTotals: [String: KindTotal] = [:]
@@ -130,20 +131,61 @@ final class AppModel {
         NSPasteboard.general.setString(node.url.path, forType: .string)
     }
 
+    /// Apps bekommen ein eigenes Fenster mit ihren zugehörigen Dateien, alles andere die Rückfrage.
+    func requestTrash(_ node: FileNode?) {
+        guard let node, mayTrash(node) else { return }
+        if node.isPackage && node.url.pathExtension.lowercased() == "app" {
+            appToRemove = node
+        } else {
+            trashCandidate = node
+        }
+    }
+
     func moveToTrash(_ node: FileNode) {
-        guard mayTrash(node) else { return }
-        let url = node.url
+        guard mayTrash(node), trash(node.url) else { return }
+        removeFromTree(node)
+    }
+
+    func remove(app: FileNode?, leftovers: [URL]) {
+        // Erst die App: Scheitert das oder wird abgebrochen, bleiben ihre Einstellungen erhalten.
+        if let app {
+            guard mayTrash(app), trash(app.url) else { return }
+            removeFromTree(app)
+        }
+        for url in leftovers where trash(url) {
+            if let node = node(at: url) { removeFromTree(node) }
+        }
+    }
+
+    private func trash(_ url: URL) -> Bool {
         do {
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            return true
         } catch let error as CocoaError where error.code == .fileWriteNoPermission {
             // Verknüpfungen nie an den Finder geben: Er könnte das Ziel statt der Verknüpfung löschen.
             let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
-            if isLink { errorMessage = error.localizedDescription; return }
-            guard trashWithFinder(url) else { return }
+            if isLink { errorMessage = error.localizedDescription; return false }
+            return trashWithFinder(url)
         } catch {
             errorMessage = error.localizedDescription
-            return
+            return false
         }
+    }
+
+    /// Der Eintrag im eingelesenen Baum, falls er dazugehört.
+    private func node(at url: URL) -> FileNode? {
+        guard let root else { return nil }
+        let base = root.url.pathComponents, target = url.pathComponents
+        guard target.starts(with: base) else { return nil }
+        var node = root
+        for name in target.dropFirst(base.count) {
+            guard let child = node.children.first(where: { $0.name == name }) else { return nil }
+            node = child
+        }
+        return node
+    }
+
+    private func removeFromTree(_ node: FileNode) {
         var removed = [node]
         while let item = removed.popLast() {
             if item.isDirectory {

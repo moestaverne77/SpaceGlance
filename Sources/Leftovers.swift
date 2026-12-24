@@ -1,0 +1,107 @@
+import Foundation
+
+/// Sucht die Dateien, die eine App außerhalb ihres Pakets angelegt hat.
+/// Lieber einen Rest übersehen als etwas Fremdes vorschlagen.
+enum Leftovers {
+    enum Match {
+        case identifier     // trägt die eindeutige Kennung der App: vorausgewählt
+        case name           // heißt nur wie die App: muss selbst angehakt werden
+    }
+
+    struct Item: Identifiable, Sendable {
+        let url: URL
+        let size: Int64
+        let match: Match
+        var id: URL { url }
+    }
+
+    /// Ordner unterhalb von "Library". `byName` erlaubt dort auch Treffer über den App-Namen.
+    private static let folders: [(path: String, byName: Bool)] = [
+        ("Application Support", true), ("Caches", true), ("Logs", true),
+        ("Preferences", false), ("Preferences/ByHost", false), ("Containers", false),
+        ("Group Containers", false), ("Saved Application State", false), ("HTTPStorages", false),
+        ("WebKit", false), ("Cookies", false), ("Application Scripts", false),
+        ("LaunchAgents", false), ("LaunchDaemons", false), ("PrivilegedHelperTools", false)
+    ]
+
+    /// - Parameter otherIDs: Kennungen aller anderen installierten Apps, in Kleinbuchstaben.
+    static func match(entry: String, bundleID: String?, appName: String, otherIDs: Set<String>) -> Match? {
+        let entry = entry.lowercased()
+        let id = bundleID?.lowercased()
+        // Programme von Apple und Kopien einer noch installierten App: nichts vorschlagen.
+        if let id, id.hasPrefix("com.apple.") || otherIDs.contains(id) { return nil }
+
+        // Zu kurze Kennungen wie "com.firma" würden alles desselben Herstellers treffen.
+        if let id, id.split(separator: ".").count >= 3 {
+            var rest = Substring(entry)
+            if rest.hasPrefix("group.") {
+                rest = rest.dropFirst(6)
+            } else if let dot = rest.firstIndex(of: "."), rest.distance(from: rest.startIndex, to: dot) == 10 {
+                rest = rest[rest.index(after: dot)...]      // Team-Kennung vor dem Namen
+            }
+            func belongs(to other: String) -> Bool { rest == other || rest.hasPrefix(other + ".") }
+            if belongs(to: id) {
+                // "com.firma.app.pro" gehört zur Pro-Version, wenn diese installiert ist.
+                return otherIDs.contains { $0.count > id.count && belongs(to: $0) } ? nil : .identifier
+            }
+        }
+        return appName.count >= 4 && entry == appName.lowercased() ? .name : nil
+    }
+
+    static func find(for app: URL) -> [Item] {
+        let manager = FileManager.default
+        let bundleID = Bundle(url: app)?.bundleIdentifier
+        let appName = app.deletingPathExtension().lastPathComponent
+        let (otherIDs, otherNames) = otherApps(except: app)
+        let libraries = [manager.homeDirectoryForCurrentUser.appendingPathComponent("Library"),
+                         URL(fileURLWithPath: "/Library")]
+        var items: [Item] = []
+        for library in libraries {
+            for folder in folders {
+                let directory = library.appendingPathComponent(folder.path)
+                for entry in (try? manager.contentsOfDirectory(atPath: directory.path)) ?? [] {
+                    guard let found = match(entry: entry, bundleID: bundleID, appName: appName, otherIDs: otherIDs),
+                          found == .identifier || (folder.byName && !otherNames.contains(appName.lowercased()))
+                    else { continue }
+                    let url = directory.appendingPathComponent(entry)
+                    items.append(Item(url: url, size: size(of: url), match: found))
+                }
+            }
+        }
+        return items.sorted { $0.size > $1.size }
+    }
+
+    private static func otherApps(except app: URL) -> (ids: Set<String>, names: Set<String>) {
+        let manager = FileManager.default
+        var folders = [URL(fileURLWithPath: "/Applications"),
+                       manager.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+        var ids = Set<String>(), names = Set<String>()
+        var index = 0
+        while index < folders.count {
+            let top = index < 2
+            let contents = (try? manager.contentsOfDirectory(at: folders[index], includingPropertiesForKeys: nil)) ?? []
+            index += 1
+            for url in contents {
+                if url.pathExtension.lowercased() != "app" {
+                    if top && url.hasDirectoryPath { folders.append(url) }     // eine Ebene Unterordner
+                } else if url.standardizedFileURL.path != app.standardizedFileURL.path {
+                    if let id = Bundle(url: url)?.bundleIdentifier { ids.insert(id.lowercased()) }
+                    names.insert(url.deletingPathExtension().lastPathComponent.lowercased())
+                }
+            }
+        }
+        return (ids, names)
+    }
+
+    static func size(of url: URL) -> Int64 {
+        let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey]
+        func allocated(_ item: URL) -> Int64 {
+            Int64((try? item.resourceValues(forKeys: keys))?.totalFileAllocatedSize ?? 0)
+        }
+        var total = allocated(url)
+        if let enumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: Array(keys)) {
+            for case let item as URL in enumerator { total += allocated(item) }
+        }
+        return total
+    }
+}

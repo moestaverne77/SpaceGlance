@@ -50,7 +50,7 @@ struct AppCommands: Commands {
                 .keyboardShortcut(.upArrow)
                 .disabled(!model.canZoomOut)
             Divider()
-            Button("In den Papierkorb legen …") { model.trashCandidate = model.selection }
+            Button("In den Papierkorb legen …") { model.requestTrash(model.selection) }
                 .keyboardShortcut(.delete)
                 .disabled(!model.canTrash)
         }

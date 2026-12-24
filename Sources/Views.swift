@@ -36,6 +36,7 @@ struct ContentView: View {
             return true
         }
         .quickLookPreview($model.previewURL)
+        .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog("„\(model.trashCandidate?.name ?? "")“ in den Papierkorb legen?",
                             isPresented: Binding(get: { model.trashCandidate != nil },
                                                  set: { if !$0 { model.trashCandidate = nil } }),
@@ -118,7 +119,7 @@ struct ContentView: View {
             }
             .disabled(model.selection == nil)
             .help("Im Finder zeigen")
-            Button("In den Papierkorb legen", systemImage: "trash") { model.trashCandidate = model.selection }
+            Button("In den Papierkorb legen", systemImage: "trash") { model.requestTrash(model.selection) }
                 .disabled(!model.canTrash)
                 .help("In den Papierkorb legen")
         }
@@ -297,7 +298,7 @@ struct NodeMenu: View {
         Button("Im Finder zeigen") { model.reveal(node) }
         Button("Pfad kopieren") { model.copyPath(node) }
         Divider()
-        Button("In den Papierkorb legen …", role: .destructive) { model.trashCandidate = node }
+        Button("In den Papierkorb legen …", role: .destructive) { model.requestTrash(node) }
             .disabled(!model.mayTrash(node))
     }
 }

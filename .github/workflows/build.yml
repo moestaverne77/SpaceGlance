@@ -19,3 +19,7 @@ jobs:
           SDK=$(xcrun --show-sdk-version)
           if [ "${SDK%%.*}" -lt 27 ]; then export MIN_MACOS="${SDK%%.*}.0"; fi
           NO_OPEN=1 ./build.sh
+      - name: Tests
+        run: |
+          swiftc -parse-as-library Sources/Leftovers.swift Tests/LeftoversTests.swift -o /tmp/tests
+          /tmp/tests
