@@ -17,6 +17,8 @@ struct LeftoversTests {
         check("Editor", .name)
         check("com.firma.editorpro.plist", nil)
         check("com.firma.other", nil)
+        check("com.insta360.Insta360 Studio.plist", .identifier, id: "com.insta360.studio", name: "Insta360 Studio")
+        check("com.insta360.Insta360 Link.plist", nil, id: "com.insta360.studio", name: "Insta360 Studio")
         check("Editor Daten", nil)
         check("com.firma.editor.pro.plist", nil, others: ["com.firma.editor.pro"])
         check("com.firma.editor.plist", .identifier, others: ["com.firma.editor.pro"])

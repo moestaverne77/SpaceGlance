@@ -68,6 +68,10 @@ enum Leftovers {
                 // "com.firma.app.pro" gehört zur Pro-Version, wenn diese installiert ist.
                 return otherIDs.contains { $0.count > id.count && belongs(to: $0) } ? nil : .identifier
             }
+            // Manche Apps benutzen zusätzlich "com.firma.App-Name", etwa für ihre Einstellungen.
+            let parts = id.split(separator: ".")
+            let alternative = "\(parts[0]).\(parts[1]).\(appName.lowercased())"
+            if ["", ".plist", ".savedstate"].contains(where: { entry == alternative + $0 }) { return .identifier }
         }
         return appName.count >= 4 && entry == appName.lowercased() ? .name : nil
     }
