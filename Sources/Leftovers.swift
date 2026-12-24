@@ -52,8 +52,8 @@ enum Leftovers {
     static func match(entry: String, bundleID: String?, appName: String, otherIDs: Set<String>) -> Match? {
         let entry = entry.lowercased()
         let id = bundleID?.lowercased()
-        // Programme von Apple und Kopien einer noch installierten App: nichts vorschlagen.
-        if let id, id.hasPrefix("com.apple.") || otherIDs.contains(id) { return nil }
+        // Kopien einer noch installierten App: nichts vorschlagen.
+        if let id, otherIDs.contains(id) { return nil }
 
         // Zu kurze Kennungen wie "com.firma" würden alles desselben Herstellers treffen.
         if let id, id.split(separator: ".").count >= 3 {
@@ -75,6 +75,9 @@ enum Leftovers {
     static func find(for app: URL) -> [Item] {
         let manager = FileManager.default
         let bundleID = Bundle(url: app)?.bundleIdentifier
+        // Teile von macOS lassen sich nicht löschen, ihre Daten bleiben unangetastet.
+        // GarageBand, iMovie, Keynote usw. sind dagegen normale Apps.
+        if app.resolvingSymlinksInPath().path.hasPrefix("/System/") || bundleID == "com.apple.Safari" { return [] }
         let appName = app.deletingPathExtension().lastPathComponent
         let (otherIDs, otherNames) = otherApps(except: app)
         let libraries = [manager.homeDirectoryForCurrentUser.appendingPathComponent("Library"),
