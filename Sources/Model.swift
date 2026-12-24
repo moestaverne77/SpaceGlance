@@ -1,0 +1,147 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Summe aller Dateien mit derselben Endung.
+struct FileKind: Identifiable {
+    let id: String          // Endung
+    let label: String
+    let size: Int64
+    let count: Int
+    let color: Color
+}
+
+@MainActor @Observable
+final class AppModel {
+    private(set) var root: FileNode?
+    private(set) var zoomRoot: FileNode?
+    var selection: FileNode?
+    var expanded: Set<ObjectIdentifier> = []
+    private(set) var kinds: [FileKind] = []
+    private(set) var kindColors: [String: Color] = [:]
+    var highlightedKind: String?
+    private(set) var progress: ScanProgress?
+    private(set) var unreadable = 0
+    /// Wird bei jeder Änderung am Baum erhöht, damit die Kachelansicht neu rechnet.
+    private(set) var revision = 0
+    var previewURL: URL?
+    var trashCandidate: FileNode?
+    var errorMessage: String?
+    var showFolderPicker = false
+    private var scanTask: Task<Void, Never>?
+
+    var isScanning: Bool { progress != nil }
+    var canZoomIn: Bool { selection?.isDirectory == true && selection !== zoomRoot }
+    var canZoomOut: Bool { zoomRoot != nil && zoomRoot !== root }
+    var canTrash: Bool { selection != nil && selection !== root }
+
+    // MARK: Einlesen
+
+    func scan(_ url: URL) {
+        scanTask?.cancel()
+        progress = ScanProgress(path: url.path)
+        root = nil; zoomRoot = nil; selection = nil; expanded = []; kinds = []; highlightedKind = nil
+
+        scanTask = Task {
+            let (updates, continuation) = AsyncStream.makeStream(of: ScanProgress.self,
+                                                                 bufferingPolicy: .bufferingNewest(1))
+            let worker = Task.detached(priority: .userInitiated) {
+                defer { continuation.finish() }
+                return try Scanner.scan(url) { continuation.yield($0) }
+            }
+            await withTaskCancellationHandler {
+                for await update in updates where !Task.isCancelled { progress = update }
+                if let result = try? await worker.value, !Task.isCancelled {
+                    root = result.root
+                    zoomRoot = result.root
+                    unreadable = result.unreadable
+                    expanded = [result.root.id]
+                    updateKinds()
+                }
+            } onCancel: {
+                worker.cancel()
+            }
+            if !Task.isCancelled { progress = nil }
+        }
+    }
+
+    func cancelScan() { scanTask?.cancel(); progress = nil }
+
+    func rescan() { if let url = root?.url { scan(url) } }
+
+    // MARK: Navigation
+
+    func select(_ node: FileNode?) {
+        selection = node
+        guard let node else { return }
+        expanded.formUnion(node.ancestors.map(\.id))
+        if let zoomRoot, !node.isInside(zoomRoot) { self.zoomRoot = root }
+    }
+
+    func zoomIn() { if canZoomIn { zoomRoot = selection } }
+    func zoomOut() { if canZoomOut { zoomRoot = zoomRoot?.parent ?? root } }
+    func zoom(to node: FileNode) { zoomRoot = node }
+
+    // MARK: Aktionen
+
+    func reveal(_ node: FileNode) { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
+
+    func copyPath(_ node: FileNode) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(node.url.path, forType: .string)
+    }
+
+    func moveToTrash(_ node: FileNode) {
+        guard node !== root else { return }
+        do {
+            try FileManager.default.trashItem(at: node.url, resultingItemURL: nil)
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+        for ancestor in node.ancestors {
+            ancestor.size -= node.size
+            ancestor.fileCount -= node.fileCount
+        }
+        for ancestor in node.ancestors { ancestor.children.sort { $0.size > $1.size } }
+        if let zoomRoot, zoomRoot.isInside(node) { self.zoomRoot = node.parent }
+        if let selection, selection.isInside(node) { self.selection = nil }
+        node.parent?.children.removeAll { $0 === node }
+        updateKinds()
+    }
+
+    // MARK: Dateiarten
+
+    private static let palette: [Color] = [.blue, .orange, .green, .pink, .purple, .yellow, .teal, .red, .indigo, .mint, .brown, .cyan]
+
+    private func updateKinds() {
+        var totals: [String: (size: Int64, count: Int)] = [:]
+        var stack = root.map { [$0] } ?? []
+        while let node = stack.popLast() {
+            if node.isDirectory {
+                stack.append(contentsOf: node.children)
+            } else {
+                let old = totals[node.fileExtension] ?? (0, 0)
+                totals[node.fileExtension] = (old.size + node.size, old.count + 1)
+            }
+        }
+        let sorted = totals.sorted { $0.value.size > $1.value.size }
+        kinds = sorted.enumerated().map { index, entry in
+            FileKind(id: entry.key, label: Self.label(for: entry.key), size: entry.value.size, count: entry.value.count,
+                     color: index < Self.palette.count ? Self.palette[index] : .gray)
+        }
+        kindColors = Dictionary(uniqueKeysWithValues: kinds.map { ($0.id, $0.color) })
+        revision += 1
+    }
+
+    private static func label(for ext: String) -> String {
+        if ext.isEmpty { return "Ohne Endung" }
+        if let type = UTType(filenameExtension: ext), !type.isDynamic, let text = type.localizedDescription {
+            return "\(text) (.\(ext))"
+        }
+        return ".\(ext)"
+    }
+}
+
+extension Int64 {
+    var byteText: String { ByteCountFormatter.string(fromByteCount: self, countStyle: .file) }
+}

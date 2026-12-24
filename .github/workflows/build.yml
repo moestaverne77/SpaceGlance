@@ -1,0 +1,21 @@
+name: Build
+
+# Prüft auf einem macOS-Server von GitHub, ob sich die App bauen lässt (ohne Signatur).
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ vars.RUNNER_LABEL || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: |
+          # Mindestversion an das SDK des Runners anpassen, falls es älter als macOS 27 ist.
+          SDK=$(xcrun --show-sdk-version)
+          if [ "${SDK%%.*}" -lt 27 ]; then export MIN_MACOS="${SDK%%.*}.0"; fi
+          NO_OPEN=1 ./build.sh

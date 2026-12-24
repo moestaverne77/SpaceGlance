@@ -1,0 +1,264 @@
+import SwiftUI
+import QuickLook
+import UniformTypeIdentifiers
+
+struct ContentView: View {
+    @Bindable var model: AppModel
+    @State private var showKinds = true
+
+    var body: some View {
+        NavigationSplitView {
+            SidebarView(model: model)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 320)
+        } detail: {
+            detail
+                .inspector(isPresented: $showKinds) {
+                    KindsView(model: model)
+                        .inspectorColumnWidth(min: 200, ideal: 260)
+                }
+                .toolbar { toolbar }
+        }
+        .navigationTitle(model.zoomRoot?.name ?? "SpaceGlance")
+        .navigationSubtitle(model.zoomRoot.map { "\($0.size.byteText) · \($0.fileCount.formatted()) Dateien" } ?? "")
+        .fileImporter(isPresented: $model.showFolderPicker, allowedContentTypes: [.folder]) { result in
+            if case .success(let url) = result { model.scan(url) }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first, url.hasDirectoryPath else { return false }
+            model.scan(url)
+            return true
+        }
+        .quickLookPreview($model.previewURL)
+        .confirmationDialog("„\(model.trashCandidate?.name ?? "")“ in den Papierkorb legen?",
+                            isPresented: Binding(get: { model.trashCandidate != nil },
+                                                 set: { if !$0 { model.trashCandidate = nil } }),
+                            presenting: model.trashCandidate) { node in
+            Button("In den Papierkorb legen", role: .destructive) { model.moveToTrash(node) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { node in
+            Text("\(node.size.byteText)\n\(node.url.path)")
+        }
+        .alert("Das hat nicht geklappt", isPresented: Binding(get: { model.errorMessage != nil },
+                                                              set: { if !$0 { model.errorMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.errorMessage ?? "")
+        }
+    }
+
+    @ViewBuilder private var detail: some View {
+        if let progress = model.progress {
+            VStack(spacing: 12) {
+                ProgressView()
+                Text("\(progress.files.formatted()) Dateien · \(progress.bytes.byteText)").monospacedDigit()
+                Text(progress.path)
+                    .font(.callout).foregroundStyle(.secondary)
+                    .lineLimit(1).truncationMode(.middle)
+                Button("Abbrechen", role: .cancel) { model.cancelScan() }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .frame(maxWidth: 480)
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if model.root != nil {
+            VStack(spacing: 0) {
+                if model.unreadable > 0 { AccessBanner(count: model.unreadable) }
+                TreemapView(model: model)
+            }
+        } else {
+            StartView(model: model)
+        }
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button("Eine Ebene höher", systemImage: "chevron.up") { model.zoomOut() }
+                .disabled(!model.canZoomOut)
+                .help("Eine Ebene höher")
+        }
+        ToolbarItemGroup {
+            Button("Ordner öffnen", systemImage: "folder") { model.showFolderPicker = true }
+                .help("Ordner oder Laufwerk einlesen")
+            Button("Neu einlesen", systemImage: "arrow.clockwise") { model.rescan() }
+                .disabled(model.root == nil)
+                .help("Neu einlesen")
+            Button("Übersicht", systemImage: "eye") { model.previewURL = model.selection?.url }
+                .disabled(model.selection == nil)
+                .help("Übersicht (Quick Look)")
+            Button("Im Finder zeigen", systemImage: "magnifyingglass") {
+                if let node = model.selection { model.reveal(node) }
+            }
+            .disabled(model.selection == nil)
+            .help("Im Finder zeigen")
+            Button("In den Papierkorb legen", systemImage: "trash") { model.trashCandidate = model.selection }
+                .disabled(!model.canTrash)
+                .help("In den Papierkorb legen")
+            Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
+                .help("Dateiarten ein- oder ausblenden")
+        }
+    }
+}
+
+/// Startseite mit den angeschlossenen Laufwerken.
+struct StartView: View {
+    let model: AppModel
+    @State private var volumes: [URL] = []
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Was belegt den Speicher?", systemImage: "square.grid.3x3.square")
+        } description: {
+            Text("Wähle ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen.")
+        } actions: {
+            ForEach(volumes, id: \.self) { url in
+                Button(FileManager.default.displayName(atPath: url.path), systemImage: "internaldrive") { model.scan(url) }
+                    .controlSize(.large)
+            }
+            Button("Ordner wählen …") { model.showFolderPicker = true }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+        }
+        .onAppear(perform: reload)
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in reload() }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in reload() }
+    }
+
+    private func reload() {
+        volumes = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil,
+                                                        options: [.skipHiddenVolumes]) ?? []
+    }
+}
+
+/// Hinweis, wenn macOS den Zugriff auf einzelne Ordner verweigert hat.
+struct AccessBanner: View {
+    let count: Int
+
+    var body: some View {
+        HStack {
+            Label("\(count.formatted()) Objekte konnten nicht gelesen werden. Für ein vollständiges Ergebnis braucht SpaceGlance den Festplattenvollzugriff.",
+                  systemImage: "lock")
+            Spacer()
+            Button("Systemeinstellungen öffnen") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+        }
+        .font(.callout)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.bar)
+    }
+}
+
+struct SidebarView: View {
+    let model: AppModel
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List(selection: Binding(get: { model.selection?.id }, set: { select($0) })) {
+                if let root = model.root { NodeRow(model: model, node: root) }
+            }
+            .onChange(of: model.selection?.id) { _, id in
+                if let id { proxy.scrollTo(id) }
+            }
+            .overlay {
+                if model.root == nil {
+                    Text("Noch nichts eingelesen").foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func select(_ id: ObjectIdentifier?) {
+        guard let id, let root = model.root else { model.select(nil); return }
+        // Nur aufgeklappte Zweige können angeklickt werden, also nur diese durchsuchen.
+        var stack = [root]
+        while let node = stack.popLast() {
+            if node.id == id { model.select(node); return }
+            if model.expanded.contains(node.id) { stack.append(contentsOf: node.children) }
+        }
+    }
+}
+
+struct NodeRow: View {
+    let model: AppModel
+    let node: FileNode
+
+    /// Mehr Zeilen pro Ordner würden die Liste träge machen.
+    private static let limit = 500
+
+    var body: some View {
+        if node.isDirectory {
+            DisclosureGroup(isExpanded: Binding(
+                get: { model.expanded.contains(node.id) },
+                set: { open in
+                    if open { model.expanded.insert(node.id) } else { model.expanded.remove(node.id) }
+                })) {
+                if model.expanded.contains(node.id) {
+                    ForEach(node.children.prefix(Self.limit)) { NodeRow(model: model, node: $0) }
+                    if node.children.count > Self.limit {
+                        Text("\((node.children.count - Self.limit).formatted()) kleinere Objekte ausgeblendet")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } label: { label }
+        } else {
+            label
+        }
+    }
+
+    private var label: some View {
+        HStack {
+            Label(node.name, systemImage: node.isDirectory ? "folder" : "doc").lineLimit(1)
+            Spacer()
+            Text(node.size.byteText).monospacedDigit().foregroundStyle(.secondary)
+        }
+        .tag(node.id)
+        .id(node.id)
+        .contextMenu { NodeMenu(model: model, node: node) }
+    }
+}
+
+/// Gemeinsames Kontextmenü für Liste und Kachelansicht.
+struct NodeMenu: View {
+    let model: AppModel
+    let node: FileNode
+
+    var body: some View {
+        if node.isDirectory {
+            Button("In Kachelansicht vergrößern") { model.zoom(to: node) }
+        }
+        Button("Übersicht") { model.previewURL = node.url }
+        Button("Im Finder zeigen") { model.reveal(node) }
+        Button("Pfad kopieren") { model.copyPath(node) }
+        Divider()
+        Button("In den Papierkorb legen …", role: .destructive) { model.trashCandidate = node }
+            .disabled(node === model.root)
+    }
+}
+
+struct KindsView: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        List(selection: $model.highlightedKind) {
+            Section("Dateiarten") {
+                ForEach(model.kinds) { kind in
+                    HStack {
+                        RoundedRectangle(cornerRadius: 3).fill(kind.color).frame(width: 12, height: 12)
+                        VStack(alignment: .leading) {
+                            Text(kind.label).lineLimit(1)
+                            Text("\(kind.count.formatted()) Dateien").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(kind.size.byteText).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    .tag(kind.id)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .onExitCommand { model.highlightedKind = nil }
+    }
+}

@@ -1,0 +1,15 @@
+# Build-Ergebnisse
+SDFlasher.app/
+*.zip
+*.zip.sha256
+.build/
+
+# macOS
+.DS_Store
+
+# Geheimnisse und Zertifikate – niemals einchecken
+*.p8
+*.p12
+*.pem
+*.cer
+*.mobileprovision
