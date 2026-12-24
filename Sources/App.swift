@@ -7,7 +7,7 @@ struct SpaceGlanceApp: App {
     var body: some Scene {
         Window("SpaceGlance", id: "main") {
             ContentView(model: model)
-                .frame(minWidth: 820, minHeight: 500)
+                .frame(minWidth: 1000, minHeight: 500)
         }
         .defaultSize(width: 1200, height: 760)
         .commands { AppCommands(model: model) }

@@ -11,12 +11,19 @@ struct ContentView: View {
             SidebarView(model: model)
                 .navigationSplitViewColumnWidth(min: 240, ideal: 320)
         } detail: {
+            // Reihenfolge ist wichtig: Die Aktionen gehören vor .inspector und bleiben so über der
+            // Kachelansicht. Der Schalter gehört in den Inspektor, sonst ragt die Leiste über die Trennlinie.
             detail
+                .toolbar { toolbar }
                 .inspector(isPresented: $showKinds) {
                     KindsView(model: model)
                         .inspectorColumnWidth(min: 200, ideal: 260)
+                        .toolbar {
+                            Spacer()
+                            Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
+                                .help("Dateiarten ein- oder ausblenden")
+                        }
                 }
-                .toolbar { toolbar }
         }
         .navigationTitle(model.zoomRoot?.name ?? "SpaceGlance")
         .navigationSubtitle(model.zoomRoot.map { "\($0.size.byteText) · \($0.fileCount.formatted()) Dateien" } ?? "")
@@ -93,8 +100,6 @@ struct ContentView: View {
             Button("In den Papierkorb legen", systemImage: "trash") { model.trashCandidate = model.selection }
                 .disabled(!model.canTrash)
                 .help("In den Papierkorb legen")
-            Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
-                .help("Dateiarten ein- oder ausblenden")
         }
     }
 }
