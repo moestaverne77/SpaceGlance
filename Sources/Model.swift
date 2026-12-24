@@ -29,6 +29,7 @@ final class AppModel {
     var trashCandidate: FileNode?
     var errorMessage: String?
     var showFolderPicker = false
+    private var kindTotals: [String: KindTotal] = [:]
     private var scanTask: Task<Void, Never>?
 
     var isScanning: Bool { progress != nil }
@@ -58,6 +59,7 @@ final class AppModel {
                     zoomRoot = result.root
                     unreadable = result.unreadable
                     expanded = [result.root.id]
+                    kindTotals = result.kinds
                     updateKinds()
                 }
             } onCancel: {
@@ -108,6 +110,15 @@ final class AppModel {
             errorMessage = error.localizedDescription
             return
         }
+        var removed = [node]
+        while let item = removed.popLast() {
+            if item.isDirectory {
+                removed.append(contentsOf: item.children)
+            } else {
+                kindTotals[item.fileExtension]?.size -= item.size
+                kindTotals[item.fileExtension]?.count -= 1
+            }
+        }
         for ancestor in node.ancestors {
             ancestor.size -= node.size
             ancestor.fileCount -= node.fileCount
@@ -124,17 +135,7 @@ final class AppModel {
     private static let palette: [Color] = [.blue, .orange, .green, .pink, .purple, .yellow, .teal, .red, .indigo, .mint, .brown, .cyan]
 
     private func updateKinds() {
-        var totals: [String: (size: Int64, count: Int)] = [:]
-        var stack = root.map { [$0] } ?? []
-        while let node = stack.popLast() {
-            if node.isDirectory {
-                stack.append(contentsOf: node.children)
-            } else {
-                let old = totals[node.fileExtension] ?? (0, 0)
-                totals[node.fileExtension] = (old.size + node.size, old.count + 1)
-            }
-        }
-        let sorted = totals.sorted { $0.value.size > $1.value.size }
+        let sorted = kindTotals.filter { $0.value.count > 0 }.sorted { $0.value.size > $1.value.size }
         kinds = sorted.enumerated().map { index, entry in
             FileKind(id: entry.key, label: Self.label(for: entry.key), size: entry.value.size, count: entry.value.count,
                      color: index < Self.palette.count ? Self.palette[index] : .gray)

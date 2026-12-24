@@ -4,26 +4,35 @@ import Foundation
 /// Der Baum wird im Hintergrund aufgebaut und danach nur noch auf dem Hauptthread geändert.
 final class FileNode: Identifiable, @unchecked Sendable {
     let name: String
-    let url: URL
     let isDirectory: Bool
     var size: Int64
     var fileCount: Int
     var children: [FileNode] = []
     weak var parent: FileNode?
 
+    /// Nur die Wurzel merkt sich ihre Adresse. Alle anderen Pfade werden bei Bedarf zusammengesetzt,
+    /// sonst braucht ein ganzes Laufwerk mehrere Gigabyte Arbeitsspeicher.
+    private let rootURL: URL?
+
+    var url: URL {
+        if let rootURL { return rootURL }
+        guard let parent else { return URL(fileURLWithPath: name) }
+        return parent.url.appendingPathComponent(name, isDirectory: isDirectory)
+    }
+
     var id: ObjectIdentifier { ObjectIdentifier(self) }
 
-    init(name: String, url: URL, isDirectory: Bool, size: Int64 = 0, parent: FileNode? = nil) {
+    init(name: String, isDirectory: Bool, parent: FileNode? = nil, rootURL: URL? = nil) {
         self.name = name
-        self.url = url
+        self.rootURL = rootURL
         self.isDirectory = isDirectory
-        self.size = size
+        self.size = 0
         self.fileCount = isDirectory ? 0 : 1
         self.parent = parent
     }
 
     /// Dateiendung in Kleinbuchstaben; leer bei Ordnern und Dateien ohne Endung.
-    var fileExtension: String { isDirectory ? "" : url.pathExtension.lowercased() }
+    var fileExtension: String { isDirectory ? "" : (name as NSString).pathExtension.lowercased() }
 
     /// Alle übergeordneten Ordner, der nächste zuerst.
     var ancestors: [FileNode] {
@@ -45,19 +54,33 @@ struct ScanProgress: Sendable {
 struct ScanResult: Sendable {
     let root: FileNode
     let unreadable: Int
+    let kinds: [String: KindTotal]
+}
+
+struct KindTotal: Sendable {
+    var size: Int64 = 0
+    var count = 0
 }
 
 enum Scanner {
     private static let keys: Set<URLResourceKey> = [
-        .nameKey, .isDirectoryKey, .isSymbolicLinkKey, .isVolumeKey,
+        .isDirectoryKey, .isSymbolicLinkKey, .isVolumeKey,
         .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .linkCountKey, .fileResourceIdentifierKey,
         .mayShareFileContentKey, .fileContentIdentifierKey
     ]
 
+    /// Keine echten Ordner: Unter diesen Pfaden blendet macOS vorhandene Dateien noch einmal ein.
+    private static let skippedPaths: Set<String> = ["/.nofollow", "/.resolve", "/.vol", "/dev", "/System/Volumes"]
+
     /// Liest den Baum ohne Rekursion ein, damit auch sehr tiefe Ordner den Stapel nicht sprengen.
     static func scan(_ rootURL: URL, progress: @Sendable (ScanProgress) -> Void) throws -> ScanResult {
         let manager = FileManager.default
-        let root = FileNode(name: manager.displayName(atPath: rootURL.path), url: rootURL, isDirectory: true)
+        let root = FileNode(name: manager.displayName(atPath: rootURL.path), isDirectory: true, rootURL: rootURL)
+        var seenDirectories = Set<NSObject>()
+        if let id = try? rootURL.resourceValues(forKeys: keys).fileResourceIdentifier as? NSObject {
+            seenDirectories.insert(id)
+        }
+        var kinds: [String: KindTotal] = [:]
         var directories = [root]        // in Fundreihenfolge: Eltern stehen immer vor ihren Kindern
         var next = 0
         var hardLinks = Set<NSObject>()
@@ -82,12 +105,13 @@ enum Scanner {
                 for url in urls {
                     guard let values = try? url.resourceValues(forKeys: keys) else { unreadable += 1; continue }
                     let isDirectory = values.isDirectory == true && values.isSymbolicLink != true
-                    let node = FileNode(name: values.name ?? url.lastPathComponent, url: url,
-                                        isDirectory: isDirectory, parent: directory)
+                    let node = FileNode(name: url.lastPathComponent, isDirectory: isDirectory, parent: directory)
                     if isDirectory {
-                        // Andere Laufwerke nicht mitzählen. /System/Volumes enthält dieselben Daten
-                        // noch einmal (Firmlinks) und würde sonst doppelt gezählt.
-                        if values.isVolume == true || url.path == "/System/Volumes" { continue }
+                        // Andere Laufwerke nicht mitzählen und keinen Ordner zweimal betreten,
+                        // auch wenn er über einen zweiten Pfad erreichbar ist.
+                        if values.isVolume == true || skippedPaths.contains(url.path) { continue }
+                        if let id = values.fileResourceIdentifier as? NSObject,
+                           !seenDirectories.insert(id).inserted { continue }
                         directories.append(node)
                     } else {
                         var bytes = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
@@ -102,6 +126,9 @@ enum Scanner {
                             bytes = 0
                         }
                         node.size = bytes
+                        let ext = node.fileExtension
+                        kinds[ext, default: KindTotal()].size += bytes
+                        kinds[ext, default: KindTotal()].count += 1
                         status.files += 1
                         status.bytes += bytes
                     }
@@ -122,6 +149,6 @@ enum Scanner {
             directory.fileCount = directory.children.reduce(0) { $0 + $1.fileCount }
             directory.children.sort { $0.size > $1.size }
         }
-        return ScanResult(root: root, unreadable: unreadable)
+        return ScanResult(root: root, unreadable: unreadable, kinds: kinds)
     }
 }
