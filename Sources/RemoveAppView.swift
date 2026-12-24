@@ -20,7 +20,7 @@ struct RemoveAppView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("„\(node.name)“ entfernen").font(.headline)
+            Text("„\(node.displayName)“ entfernen").font(.headline)
             Text("Hake an, was in den Papierkorb soll. Treffer, die nur denselben Namen tragen, bitte vorher prüfen.")
                 .foregroundStyle(.secondary)
 

@@ -25,7 +25,7 @@ struct ContentView: View {
                         .help("Dateiarten ein- oder ausblenden")
                 }
         }
-        .navigationTitle(model.zoomRoot?.name ?? "SpaceGlance")
+        .navigationTitle(model.zoomRoot?.displayName ?? "SpaceGlance")
         .navigationSubtitle(subtitle)
         .fileImporter(isPresented: $model.showFolderPicker, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { model.scan(url) }
@@ -37,7 +37,7 @@ struct ContentView: View {
         }
         .quickLookPreview($model.previewURL)
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
-        .confirmationDialog("„\(model.trashCandidate?.name ?? "")“ in den Papierkorb legen?",
+        .confirmationDialog("„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?",
                             isPresented: Binding(get: { model.trashCandidate != nil },
                                                  set: { if !$0 { model.trashCandidate = nil } }),
                             presenting: model.trashCandidate) { node in
@@ -265,7 +265,7 @@ struct NodeRow: View {
 
     private var label: some View {
         HStack {
-            Label(node.name, systemImage: symbol).lineLimit(1)
+            Label(node.displayName, systemImage: symbol).lineLimit(1)
             Spacer()
             Text(node.size.byteText).monospacedDigit().foregroundStyle(.secondary)
         }

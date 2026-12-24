@@ -24,6 +24,9 @@ final class FileNode: Identifiable, @unchecked Sendable {
         return parent.url.appendingPathComponent(name, isDirectory: isDirectory)
     }
 
+    /// Name wie im Finder ("Programme" statt "Applications"). Nur für die Anzeige, nie für Pfade.
+    var displayName: String { parent == nil ? name : FileManager.default.displayName(atPath: url.path) }
+
     var id: ObjectIdentifier { ObjectIdentifier(self) }
 
     init(name: String, isDirectory: Bool, isPackage: Bool = false, parent: FileNode? = nil, rootURL: URL? = nil) {
