@@ -26,7 +26,7 @@ struct ContentView: View {
                 }
         }
         .navigationTitle(model.zoomRoot?.name ?? "SpaceGlance")
-        .navigationSubtitle(model.zoomRoot.map { "\($0.size.byteText) · \($0.fileCount.formatted()) Dateien" } ?? "")
+        .navigationSubtitle(subtitle)
         .fileImporter(isPresented: $model.showFolderPicker, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { model.scan(url) }
         }
@@ -53,11 +53,21 @@ struct ContentView: View {
         }
     }
 
+    private var subtitle: String {
+        guard let node = model.zoomRoot else { return "" }
+        var text = "\(node.size.byteText) · \(node.fileCount.formatted()) Dateien"
+        if node === model.root, let used = model.volumeUsed { text += " · laut macOS belegt: \(used.byteText)" }
+        return text
+    }
+
     @ViewBuilder private var detail: some View {
         if let progress = model.progress {
             VStack(spacing: 12) {
                 ProgressView()
                 Text("\(progress.files.formatted()) Dateien · \(progress.bytes.byteText)").monospacedDigit()
+                if let used = model.volumeUsed {
+                    Text("Laut macOS belegt: \(used.byteText)").foregroundStyle(.secondary)
+                }
                 Text(progress.path)
                     .font(.callout).foregroundStyle(.secondary)
                     .lineLimit(1).truncationMode(.middle)

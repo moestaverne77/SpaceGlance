@@ -50,7 +50,8 @@ struct ScanResult: Sendable {
 enum Scanner {
     private static let keys: Set<URLResourceKey> = [
         .nameKey, .isDirectoryKey, .isSymbolicLinkKey, .isVolumeKey,
-        .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .linkCountKey, .fileResourceIdentifierKey
+        .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .linkCountKey, .fileResourceIdentifierKey,
+        .mayShareFileContentKey, .fileContentIdentifierKey
     ]
 
     /// Liest den Baum ohne Rekursion ein, damit auch sehr tiefe Ordner den Stapel nicht sprengen.
@@ -60,6 +61,7 @@ enum Scanner {
         var directories = [root]        // in Fundreihenfolge: Eltern stehen immer vor ihren Kindern
         var next = 0
         var hardLinks = Set<NSObject>()
+        var clones = Set<Int64>()
         var unreadable = 0
         var status = ScanProgress()
         var lastReport = Date.distantPast
@@ -92,6 +94,11 @@ enum Scanner {
                         // Harte Verknüpfungen belegen den Platz nur einmal.
                         if (values.linkCount ?? 1) > 1, let id = values.fileResourceIdentifier as? NSObject,
                            !hardLinks.insert(id).inserted {
+                            bytes = 0
+                        }
+                        // APFS-Klone teilen sich denselben Speicher und dürfen nur einmal zählen.
+                        if values.mayShareFileContent == true, let id = values.fileContentIdentifier,
+                           !clones.insert(id).inserted {
                             bytes = 0
                         }
                         node.size = bytes

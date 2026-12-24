@@ -21,6 +21,8 @@ final class AppModel {
     var highlightedKind: String?
     private(set) var progress: ScanProgress?
     private(set) var unreadable = 0
+    /// Laut macOS belegter Platz, wenn ein ganzes Laufwerk eingelesen wird.
+    private(set) var volumeUsed: Int64?
     /// Wird bei jeder Änderung am Baum erhöht, damit die Kachelansicht neu rechnet.
     private(set) var revision = 0
     var previewURL: URL?
@@ -39,6 +41,7 @@ final class AppModel {
     func scan(_ url: URL) {
         scanTask?.cancel()
         progress = ScanProgress(path: url.path)
+        volumeUsed = Self.usedCapacity(of: url)
         root = nil; zoomRoot = nil; selection = nil; expanded = []; kinds = []; highlightedKind = nil
 
         scanTask = Task {
@@ -62,6 +65,13 @@ final class AppModel {
             }
             if !Task.isCancelled { progress = nil }
         }
+    }
+
+    private static func usedCapacity(of url: URL) -> Int64? {
+        let keys: Set<URLResourceKey> = [.isVolumeKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey]
+        guard let values = try? url.resourceValues(forKeys: keys), values.isVolume == true,
+              let total = values.volumeTotalCapacity, let free = values.volumeAvailableCapacity else { return nil }
+        return Int64(total - free)
     }
 
     func cancelScan() { scanTask?.cancel(); progress = nil }
