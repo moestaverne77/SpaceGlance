@@ -185,6 +185,10 @@ struct SidebarView: View {
             List(selection: Binding(get: { model.selection?.id }, set: { select($0) })) {
                 if let root = model.root { NodeRow(model: model, node: root) }
             }
+            // Am List-Objekt befestigt, reagiert das Menü auf der ganzen Zeile.
+            .contextMenu(forSelectionType: ObjectIdentifier.self) { ids in
+                if let id = ids.first, let node = node(for: id) { NodeMenu(model: model, node: node) }
+            }
             .onChange(of: model.selection?.id) { _, id in
                 if let id { proxy.scrollTo(id) }
                 // Eine offene Vorschau folgt der Auswahl, wie im Finder.
@@ -205,13 +209,18 @@ struct SidebarView: View {
     }
 
     private func select(_ id: ObjectIdentifier?) {
-        guard let id, let root = model.root else { model.select(nil); return }
+        model.select(id.flatMap(node(for:)))
+    }
+
+    private func node(for id: ObjectIdentifier) -> FileNode? {
+        guard let root = model.root else { return nil }
         // Nur aufgeklappte Zweige können angeklickt werden, also nur diese durchsuchen.
         var stack = [root]
         while let node = stack.popLast() {
-            if node.id == id { model.select(node); return }
+            if node.id == id { return node }
             if model.expanded.contains(node.id) { stack.append(contentsOf: node.children) }
         }
+        return nil
     }
 }
 
@@ -261,7 +270,6 @@ struct NodeRow: View {
         }
         .tag(node.id)
         .id(node.id)
-        .contextMenu { NodeMenu(model: model, node: node) }
     }
 }
 
@@ -279,8 +287,11 @@ struct NodeMenu: View {
                 model.togglePackage(node)
             }
             if node.url.pathExtension.lowercased() == "photoslibrary" {
-                Button("In Fotos öffnen") { NSWorkspace.shared.open(node.url) }
+                Button("In Fotos öffnen") { model.open(node) }
             }
+        }
+        if node.url.pathExtension.lowercased() != "photoslibrary" {
+            Button(node.isDirectory && !node.isPackage ? "Im Finder öffnen" : "Öffnen") { model.open(node) }
         }
         Button("Übersicht") { model.previewURL = node.url }
         Button("Im Finder zeigen") { model.reveal(node) }

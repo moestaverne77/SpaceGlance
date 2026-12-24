@@ -119,6 +119,10 @@ final class AppModel {
 
     // MARK: Aktionen
 
+    func open(_ node: FileNode) {
+        if !NSWorkspace.shared.open(node.url) { errorMessage = "„\(node.name)“ konnte nicht geöffnet werden." }
+    }
+
     func reveal(_ node: FileNode) { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
 
     func copyPath(_ node: FileNode) {
