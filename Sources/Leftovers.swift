@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// Sucht die Dateien, die eine App außerhalb ihres Pakets angelegt hat.
 /// Lieber einen Rest übersehen als etwas Fremdes vorschlagen.
@@ -7,7 +8,7 @@ enum Leftovers {
         case identifier     // trägt die eindeutige Kennung der App: vorausgewählt
         case name           // heißt nur wie die App: muss selbst angehakt werden
         case crashReport    // Absturzbericht der App: vorausgewählt
-        case vendor         // Hintergrunddienst desselben Herstellers: muss selbst angehakt werden
+        case vendor         // vom selben Hersteller: muss selbst angehakt werden
     }
 
     struct Item: Identifiable, Sendable {
@@ -27,7 +28,26 @@ enum Leftovers {
         ("Application Support/CrashReporter", false), ("Logs/DiagnosticReports", false)
     ]
 
-    private static let serviceFolders: Set<String> = ["LaunchAgents", "LaunchDaemons", "PrivilegedHelperTools"]
+    /// Hier werden auch Einträge mit der Hersteller-Kennung gezeigt, etwa von einem Updater.
+    private static let vendorFolders: Set<String> = ["LaunchAgents", "LaunchDaemons", "PrivilegedHelperTools",
+                                                     "Preferences"]
+
+    /// Geteilte Ordner beginnen oft nur mit der Entwickler-Kennung aus der Signatur.
+    private static let teamFolders: Set<String> = ["Group Containers", "Application Scripts"]
+
+    static func isTeamEntry(entry: String, teamID: String?) -> Bool {
+        guard let teamID, teamID.count == 10 else { return false }
+        return entry.lowercased().hasPrefix(teamID.lowercased() + ".")
+    }
+
+    private static func teamID(of app: URL) -> String? {
+        var code: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else { return nil }
+        var info: CFDictionary?
+        let flags = SecCSFlags(rawValue: kSecCSSigningInformation)
+        guard SecCodeCopySigningInformation(code, flags, &info) == errSecSuccess else { return nil }
+        return (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String
+    }
 
     /// Absturzberichte heißen "Name_<Kennung>.plist" oder "Name-<Datum>.ips".
     static func isCrashReport(entry: String, appName: String) -> Bool {
@@ -84,6 +104,7 @@ enum Leftovers {
         if app.resolvingSymlinksInPath().path.hasPrefix("/System/") || bundleID == "com.apple.Safari" { return [] }
         let appName = app.deletingPathExtension().lastPathComponent
         let (otherIDs, otherNames) = otherApps(except: app)
+        let team = teamID(of: app)
         let libraries = [manager.homeDirectoryForCurrentUser.appendingPathComponent("Library"),
                          URL(fileURLWithPath: "/Library")]
         var items: [Item] = []
@@ -95,8 +116,10 @@ enum Leftovers {
                     var found = match(entry: entry, bundleID: bundleID, appName: appName, otherIDs: otherIDs)
                     if found == .name && !(folder.byName && uniqueName) { found = nil }
                     if found == nil && uniqueName && isCrashReport(entry: entry, appName: appName) { found = .crashReport }
-                    if found == nil && serviceFolders.contains(folder.path)
+                    if found == nil && vendorFolders.contains(folder.path)
                         && isVendorService(entry: entry, bundleID: bundleID, otherIDs: otherIDs) { found = .vendor }
+                    if found == nil && teamFolders.contains(folder.path)
+                        && isTeamEntry(entry: entry, teamID: team) { found = .vendor }
                     guard let found else { continue }
                     let url = directory.appendingPathComponent(entry)
                     items.append(Item(url: url, size: size(of: url), match: found))

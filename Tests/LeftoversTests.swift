@@ -42,6 +42,11 @@ struct LeftoversTests {
         expect(!Leftovers.isVendorService(entry: "com.apple.other.plist", bundleID: "com.apple.garageband10", otherIDs: []))
         expect(!vendor("com.firma.other.helper", others: ["com.firma.other"]))
 
+        expect(vendor("com.firma.updater.config.plist"))
+        expect(Leftovers.isTeamEntry(entry: "AB12CD34EF.EditorShared", teamID: "AB12CD34EF"))
+        expect(!Leftovers.isTeamEntry(entry: "ZZ12CD34EF.EditorShared", teamID: "AB12CD34EF"))
+        expect(!Leftovers.isTeamEntry(entry: "AB12CD34EF.EditorShared", teamID: nil))
+
         if failed > 0 { exit(1) }
         print("Alle Tests bestanden.")
     }

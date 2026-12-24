@@ -72,7 +72,7 @@ struct RemoveAppView: View {
         case .identifier: "Gehört zur App"
         case .crashReport: "Absturzbericht"
         case .name: "Nur gleicher Name – bitte prüfen"
-        case .vendor: "Dienst desselben Herstellers – wird vielleicht noch von anderen Programmen gebraucht"
+        case .vendor: "Vom selben Hersteller – wird vielleicht noch von anderen Programmen gebraucht"
         }
     }
 
