@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Bindable var model: AppModel
-    @State private var showKinds = true
+    @State private var showKinds = false
 
     var body: some View {
         NavigationSplitView {
