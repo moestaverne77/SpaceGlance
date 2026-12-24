@@ -1,0 +1,19 @@
+name: Shot
+on:
+  push:
+    branches: [claude/toolbar-check]
+permissions:
+  contents: write
+jobs:
+  shot:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          SDK=$(xcrun --show-sdk-version); export MIN_MACOS="${SDK%%.*}.0"
+          NO_OPEN=1 ./build.sh
+          open SpaceGlance.app
+          sleep 15
+          screencapture -x shot.png
+          git config user.name ci; git config user.email ci@example.invalid
+          git add -f shot.png; git commit -qm "shot [skip ci]"; git push -q origin HEAD:claude/toolbar-check
