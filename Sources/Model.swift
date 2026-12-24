@@ -16,6 +16,8 @@ final class AppModel {
     private(set) var zoomRoot: FileNode?
     var selection: FileNode?
     var expanded: Set<ObjectIdentifier> = []
+    /// Pakete, deren Inhalt auf Wunsch angezeigt wird.
+    private(set) var openedPackages: Set<ObjectIdentifier> = []
     private(set) var kinds: [FileKind] = []
     private(set) var kindColors: [String: Color] = [:]
     var highlightedKind: String?
@@ -33,9 +35,29 @@ final class AppModel {
     private var scanTask: Task<Void, Never>?
 
     var isScanning: Bool { progress != nil }
-    var canZoomIn: Bool { selection?.isDirectory == true && selection !== zoomRoot }
+    var canZoomIn: Bool { selection.map { showsContents($0) && $0 !== zoomRoot } ?? false }
     var canZoomOut: Bool { zoomRoot != nil && zoomRoot !== root }
-    var canTrash: Bool { selection != nil && selection !== root }
+    var canTrash: Bool { selection.map(mayTrash) ?? false }
+
+    /// Im Inneren eines Pakets wird nie gelöscht: Das würde die App oder Mediathek beschädigen.
+    func mayTrash(_ node: FileNode) -> Bool { node !== root && !node.isInPackage }
+
+    /// Ordner, deren Inhalt sichtbar ist. Pakete nur, wenn sie ausdrücklich geöffnet wurden.
+    func showsContents(_ node: FileNode) -> Bool {
+        node.isDirectory && (!node.isPackage || openedPackages.contains(node.id))
+    }
+
+    func togglePackage(_ node: FileNode) {
+        if openedPackages.remove(node.id) != nil {
+            expanded.remove(node.id)
+            if let selection, selection !== node, selection.isInside(node) { self.selection = node }
+            if let zoomRoot, zoomRoot.isInside(node) { self.zoomRoot = node.parent ?? root }
+        } else {
+            openedPackages.insert(node.id)
+            expanded.insert(node.id)
+        }
+        revision += 1
+    }
 
     // MARK: Einlesen
 
@@ -43,7 +65,7 @@ final class AppModel {
         scanTask?.cancel()
         progress = ScanProgress(path: url.path)
         volumeUsed = Self.usedCapacity(of: url)
-        root = nil; zoomRoot = nil; selection = nil; expanded = []; kinds = []; highlightedKind = nil
+        root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; kinds = []; highlightedKind = nil
 
         scanTask = Task {
             let (updates, continuation) = AsyncStream.makeStream(of: ScanProgress.self,
@@ -59,6 +81,8 @@ final class AppModel {
                     zoomRoot = result.root
                     unreadable = result.unreadable
                     expanded = [result.root.id]
+                    // Wer ein Paket selbst einliest, will hineinschauen.
+                    if result.root.isPackage { openedPackages = [result.root.id] }
                     kindTotals = result.kinds
                     updateKinds()
                 }
@@ -103,7 +127,7 @@ final class AppModel {
     }
 
     func moveToTrash(_ node: FileNode) {
-        guard node !== root else { return }
+        guard mayTrash(node) else { return }
         let url = node.url
         do {
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
@@ -121,8 +145,8 @@ final class AppModel {
             if item.isDirectory {
                 removed.append(contentsOf: item.children)
             } else {
-                kindTotals[item.fileExtension]?.size -= item.size
-                kindTotals[item.fileExtension]?.count -= 1
+                kindTotals[item.kindKey]?.size -= item.size
+                kindTotals[item.kindKey]?.count -= 1
             }
         }
         for ancestor in node.ancestors {

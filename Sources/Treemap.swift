@@ -15,13 +15,14 @@ struct TreemapLayout {
     /// Ordner, die kleiner als das sind, werden als eine Kachel gezeichnet.
     private static let minSide: CGFloat = 4
 
-    static func make(root: FileNode, in bounds: CGRect) -> TreemapLayout {
+    static func make(root: FileNode, in bounds: CGRect, openedPackages: Set<ObjectIdentifier>) -> TreemapLayout {
         var layout = TreemapLayout()
         var stack = [Tile(node: root, rect: bounds)]
         while let tile = stack.popLast() {
             layout.frames[tile.node.id] = tile.rect
             let small = min(tile.rect.width, tile.rect.height) < minSide
-            if tile.node.isDirectory && !small && tile.node.size > 0 {
+            let open = !tile.node.isPackage || openedPackages.contains(tile.node.id)
+            if tile.node.isDirectory && open && !small && tile.node.size > 0 {
                 stack.append(contentsOf: squarify(tile.node.children, size: tile.node.size, in: tile.rect))
             } else {
                 layout.tiles.append(tile)
@@ -112,7 +113,8 @@ struct TreemapView: View {
                 .task(id: LayoutKey(size: proxy.size, root: model.zoomRoot?.id, revision: model.revision)) {
                     hovered = nil
                     if let root = model.zoomRoot {
-                        layout = TreemapLayout.make(root: root, in: CGRect(origin: .zero, size: proxy.size))
+                        layout = TreemapLayout.make(root: root, in: CGRect(origin: .zero, size: proxy.size),
+                                                    openedPackages: model.openedPackages)
                     } else {
                         layout = TreemapLayout()
                     }
@@ -159,7 +161,7 @@ struct TreemapView: View {
         let chain = [node] + node.ancestors
         guard let index = chain.firstIndex(where: { $0 === root }), index > 0 else { return }
         let child = chain[index - 1]
-        if child.isDirectory { model.zoom(to: child) }
+        if model.showsContents(child) { model.zoom(to: child) }
     }
 }
 
@@ -173,9 +175,9 @@ private struct TilesCanvas: View {
     var body: some View {
         Canvas { context, _ in
             for tile in tiles {
-                let ext = tile.node.fileExtension
-                var color = tile.node.isDirectory ? Color.gray : (colors[ext] ?? .gray)
-                if let highlightedKind, tile.node.isDirectory || ext != highlightedKind {
+                let isFolder = tile.node.isDirectory && !tile.node.isPackage
+                var color = isFolder ? Color.gray : (colors[tile.node.kindKey] ?? .gray)
+                if let highlightedKind, isFolder || tile.node.kindKey != highlightedKind {
                     color = Color.gray.opacity(0.25)
                 }
                 let path = Path(tile.rect)

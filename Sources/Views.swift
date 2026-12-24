@@ -215,7 +215,7 @@ struct NodeRow: View {
     private static let limit = 500
 
     var body: some View {
-        if node.isDirectory {
+        if model.showsContents(node) {
             DisclosureGroup(isExpanded: Binding(
                 get: { model.expanded.contains(node.id) },
                 set: { open in
@@ -234,9 +234,20 @@ struct NodeRow: View {
         }
     }
 
+    private var symbol: String {
+        if node.isPackage {
+            switch node.url.pathExtension.lowercased() {
+            case "photoslibrary": return "photo.on.rectangle"
+            case "app": return "app"
+            default: return "shippingbox"
+            }
+        }
+        return node.isDirectory ? "folder" : "doc"
+    }
+
     private var label: some View {
         HStack {
-            Label(node.name, systemImage: node.isDirectory ? "folder" : "doc").lineLimit(1)
+            Label(node.name, systemImage: symbol).lineLimit(1)
             Spacer()
             Text(node.size.byteText).monospacedDigit().foregroundStyle(.secondary)
         }
@@ -252,15 +263,23 @@ struct NodeMenu: View {
     let node: FileNode
 
     var body: some View {
-        if node.isDirectory {
+        if model.showsContents(node) {
             Button("In Kachelansicht vergrößern") { model.zoom(to: node) }
+        }
+        if node.isPackage && node !== model.root {
+            Button(model.showsContents(node) ? "Paketinhalt ausblenden" : "Paketinhalt anzeigen") {
+                model.togglePackage(node)
+            }
+            if node.url.pathExtension.lowercased() == "photoslibrary" {
+                Button("In Fotos öffnen") { NSWorkspace.shared.open(node.url) }
+            }
         }
         Button("Übersicht") { model.previewURL = node.url }
         Button("Im Finder zeigen") { model.reveal(node) }
         Button("Pfad kopieren") { model.copyPath(node) }
         Divider()
         Button("In den Papierkorb legen …", role: .destructive) { model.trashCandidate = node }
-            .disabled(node === model.root)
+            .disabled(!model.mayTrash(node))
     }
 }
 

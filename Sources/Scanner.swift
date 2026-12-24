@@ -5,6 +5,10 @@ import Foundation
 final class FileNode: Identifiable, @unchecked Sendable {
     let name: String
     let isDirectory: Bool
+    /// Ordner, den der Finder als ein einziges Objekt zeigt (App, Fotomediathek, virtuelle Maschine …).
+    let isPackage: Bool
+    /// Endung, unter der der Platz bei den Dateiarten zählt. Alles in einem Paket zählt zum Paket.
+    let kindKey: String
     var size: Int64
     var fileCount: Int
     var children: [FileNode] = []
@@ -22,7 +26,13 @@ final class FileNode: Identifiable, @unchecked Sendable {
 
     var id: ObjectIdentifier { ObjectIdentifier(self) }
 
-    init(name: String, isDirectory: Bool, parent: FileNode? = nil, rootURL: URL? = nil) {
+    init(name: String, isDirectory: Bool, isPackage: Bool = false, parent: FileNode? = nil, rootURL: URL? = nil) {
+        self.isPackage = isPackage
+        if let parent, parent.isPackage || parent.isInPackage {
+            self.kindKey = parent.kindKey
+        } else {
+            self.kindKey = isDirectory && !isPackage ? "" : (name as NSString).pathExtension.lowercased()
+        }
         self.name = name
         self.rootURL = rootURL
         self.isDirectory = isDirectory
@@ -31,8 +41,8 @@ final class FileNode: Identifiable, @unchecked Sendable {
         self.parent = parent
     }
 
-    /// Dateiendung in Kleinbuchstaben; leer bei Ordnern und Dateien ohne Endung.
-    var fileExtension: String { isDirectory ? "" : (name as NSString).pathExtension.lowercased() }
+    /// Liegt der Eintrag innerhalb eines Pakets?
+    var isInPackage: Bool { ancestors.contains { $0.isPackage } }
 
     /// Alle übergeordneten Ordner, der nächste zuerst.
     var ancestors: [FileNode] {
@@ -64,7 +74,7 @@ struct KindTotal: Sendable {
 
 enum Scanner {
     private static let keys: Set<URLResourceKey> = [
-        .isDirectoryKey, .isSymbolicLinkKey, .isVolumeKey,
+        .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .isVolumeKey,
         .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .linkCountKey, .fileResourceIdentifierKey,
         .mayShareFileContentKey, .fileContentIdentifierKey
     ]
@@ -75,7 +85,9 @@ enum Scanner {
     /// Liest den Baum ohne Rekursion ein, damit auch sehr tiefe Ordner den Stapel nicht sprengen.
     static func scan(_ rootURL: URL, progress: @Sendable (ScanProgress) -> Void) throws -> ScanResult {
         let manager = FileManager.default
-        let root = FileNode(name: manager.displayName(atPath: rootURL.path), isDirectory: true, rootURL: rootURL)
+        let rootIsPackage = (try? rootURL.resourceValues(forKeys: keys))?.isPackage == true
+        let root = FileNode(name: manager.displayName(atPath: rootURL.path), isDirectory: true,
+                            isPackage: rootIsPackage, rootURL: rootURL)
         var seenDirectories = Set<NSObject>()
         if let id = try? rootURL.resourceValues(forKeys: keys).fileResourceIdentifier as? NSObject {
             seenDirectories.insert(id)
@@ -108,7 +120,8 @@ enum Scanner {
                     if atDiskRoot && [".nofollow", ".resolve", ".vol"].contains(url.lastPathComponent) { continue }
                     guard let values = try? url.resourceValues(forKeys: keys) else { unreadable += 1; continue }
                     let isDirectory = values.isDirectory == true && values.isSymbolicLink != true
-                    let node = FileNode(name: url.lastPathComponent, isDirectory: isDirectory, parent: directory)
+                    let node = FileNode(name: url.lastPathComponent, isDirectory: isDirectory,
+                                        isPackage: isDirectory && values.isPackage == true, parent: directory)
                     if isDirectory {
                         // Andere Laufwerke nicht mitzählen und keinen Ordner zweimal betreten,
                         // auch wenn er über einen zweiten Pfad erreichbar ist.
@@ -129,9 +142,8 @@ enum Scanner {
                             bytes = 0
                         }
                         node.size = bytes
-                        let ext = node.fileExtension
-                        kinds[ext, default: KindTotal()].size += bytes
-                        kinds[ext, default: KindTotal()].count += 1
+                        kinds[node.kindKey, default: KindTotal()].size += bytes
+                        kinds[node.kindKey, default: KindTotal()].count += 1
                         status.files += 1
                         status.bytes += bytes
                     }

@@ -9,6 +9,7 @@ Voraussetzung: macOS 27.
 - Laufwerk oder Ordner einlesen (auch per Drag & Drop)
 - Kachelansicht (Squarified Treemap), Doppelklick vergrößert
 - Ordnerliste nach Größe, mit der Kachelansicht verknüpft
+- Pakete (Apps, Fotomediathek …) als ein Objekt, Inhalt auf Wunsch und vor dem Löschen geschützt
 - Dateiarten mit Farben und Hervorhebung
 - Übersicht (Quick Look), im Finder zeigen, Pfad kopieren, in den Papierkorb legen
 

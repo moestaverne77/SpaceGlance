@@ -71,6 +71,9 @@ struct HelpView: View {
             Section("Ansehen") {
                 Text("Ein Klick wählt eine Datei aus, ein Doppelklick vergrößert den Ordner. Klicke rechts auf eine Dateiart, um sie hervorzuheben; die Esc-Taste hebt das wieder auf.")
             }
+            Section("Pakete") {
+                Text("Apps, die Fotomediathek und virtuelle Maschinen erscheinen als ein Objekt. Über „Paketinhalt anzeigen“ im Kontextmenü kannst du hineinschauen; gelöscht wird darin nichts.")
+            }
             Section("Aufräumen") {
                 Text("Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst.")
             }
@@ -79,6 +82,6 @@ struct HelpView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 440)
+        .frame(width: 460, height: 540)
     }
 }
