@@ -17,7 +17,7 @@ struct ContentView: View {
                 .toolbar { toolbar }
                 .inspector(isPresented: $showKinds) {
                     KindsView(model: model)
-                        .inspectorColumnWidth(min: 200, ideal: 260)
+                        .inspectorColumnWidth(min: 240, ideal: 300)
                         .toolbar {
                             Spacer()
                             Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
@@ -275,11 +275,12 @@ struct KindsView: View {
                         RoundedRectangle(cornerRadius: 3).fill(kind.color).frame(width: 12, height: 12)
                         VStack(alignment: .leading) {
                             Text(kind.label).lineLimit(1)
-                            Text("\(kind.count.formatted()) Dateien").font(.caption).foregroundStyle(.secondary)
+                            Text("\(kind.count.formatted()) Dateien").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer()
                         Text(kind.size.byteText).monospacedDigit().foregroundStyle(.secondary)
                     }
+                    .help(kind.label)
                     .tag(kind.id)
                     .accessibilityElement(children: .combine)
                 }

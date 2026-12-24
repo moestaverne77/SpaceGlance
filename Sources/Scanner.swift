@@ -102,7 +102,10 @@ enum Scanner {
                     unreadable += 1
                     return
                 }
+                let atDiskRoot = directory === root && rootURL.path == "/"
                 for url in urls {
+                    // Über den Namen prüfen: Der Pfadvergleich greift bei diesen Einträgen nicht zuverlässig.
+                    if atDiskRoot && [".nofollow", ".resolve", ".vol"].contains(url.lastPathComponent) { continue }
                     guard let values = try? url.resourceValues(forKeys: keys) else { unreadable += 1; continue }
                     let isDirectory = values.isDirectory == true && values.isSymbolicLink != true
                     let node = FileNode(name: url.lastPathComponent, isDirectory: isDirectory, parent: directory)
