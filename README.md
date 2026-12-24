@@ -2,7 +2,21 @@
 
 Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansicht, Ordnerliste und Übersicht nach Dateiarten.
 
+![Kachelansicht, Ordnerliste und Dateiarten](docs/uebersicht.png)
+
+## Herunterladen
+
+**[Neueste Version herunterladen](https://github.com/moestaverne77/SpaceGlance/releases/latest)**, ZIP entpacken und `SpaceGlance.app` in den Ordner *Programme* ziehen. Die App ist signiert und von Apple notarisiert.
+
 Voraussetzung: macOS 27.
+
+Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und sendet nichts ins Netz.
+
+## Bilder
+
+| App entfernen | Einlesen |
+| --- | --- |
+| ![Zugehörige Dateien beim Löschen einer App](docs/app-entfernen.png) | ![Fortschritt beim Einlesen](docs/einlesen.png) |
 
 ## Funktionen
 

@@ -1,5 +1,5 @@
 # Build-Ergebnisse
-SDFlasher.app/
+SpaceGlance.app/
 *.zip
 *.zip.sha256
 .build/
