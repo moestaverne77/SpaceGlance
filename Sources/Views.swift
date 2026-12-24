@@ -11,18 +11,18 @@ struct ContentView: View {
             SidebarView(model: model)
                 .navigationSplitViewColumnWidth(min: 240, ideal: 320)
         } detail: {
-            // Reihenfolge ist wichtig: Die Aktionen gehören vor .inspector und bleiben so über der
-            // Kachelansicht. Der Schalter gehört in den Inspektor, sonst ragt die Leiste über die Trennlinie.
             detail
                 .toolbar { toolbar }
-                .inspector(isPresented: $showKinds) {
-                    KindsView(model: model)
-                        .inspectorColumnWidth(min: 240, ideal: 300)
-                        .toolbar {
-                            Spacer()
-                            Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
-                                .help("Dateiarten ein- oder ausblenden")
-                        }
+        }
+        // Der Inspektor muss außen um die NavigationSplitView liegen: Nur dann bekommt er einen eigenen
+        // Abschnitt in der Symbolleiste, und die Aktionen enden links von seiner Trennlinie.
+        .inspector(isPresented: $showKinds) {
+            KindsView(model: model)
+                .inspectorColumnWidth(min: 240, ideal: 300)
+                .toolbar {
+                    Spacer()
+                    Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
+                        .help("Dateiarten ein- oder ausblenden")
                 }
         }
         .navigationTitle(model.zoomRoot?.name ?? "SpaceGlance")
