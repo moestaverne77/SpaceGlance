@@ -217,13 +217,64 @@ struct AccessButton: View {
     }
 }
 
+/// Eine Zeile der Ordnerliste. Die Liste ist bewusst flach: Mit verschachtelten DisclosureGroups stürzt SwiftUI ab,
+/// wenn ein Ordner zuklappt, in dem weitere Ordner offen sind.
+struct SidebarRow: Identifiable {
+    enum ID: Hashable { case node(ObjectIdentifier), rest(ObjectIdentifier) }
+
+    let node: FileNode
+    let depth: Int
+    /// So viele kleinere Einträge von `node` fehlen in der Liste. nil bei einer gewöhnlichen Zeile.
+    var hidden: Int?
+
+    var id: ID { hidden == nil ? .node(node.id) : .rest(node.id) }
+
+    /// Mehr Zeilen pro Ordner würden die Liste träge machen.
+    private static let limit = 500
+
+    /// Alle sichtbaren Zeilen von oben nach unten.
+    static func visible(from root: FileNode, isOpen: (FileNode) -> Bool) -> [SidebarRow] {
+        var rows: [SidebarRow] = []
+        var stack = [SidebarRow(node: root, depth: 0)]
+        while let row = stack.popLast() {
+            rows.append(row)
+            guard row.hidden == nil, isOpen(row.node) else { continue }
+            let children = row.node.children
+            if children.count > limit {
+                stack.append(SidebarRow(node: row.node, depth: row.depth + 1, hidden: children.count - limit))
+            }
+            stack.append(contentsOf: children.prefix(limit).reversed().map { SidebarRow(node: $0, depth: row.depth + 1) })
+        }
+        return rows
+    }
+}
+
 struct SidebarView: View {
     let model: AppModel
 
+    private var rows: [SidebarRow] {
+        // Der Baum selbst wird nicht beobachtet, seine Änderungen zeigt nur die Revision an.
+        _ = model.revision
+        guard let root = model.root else { return [] }
+        return SidebarRow.visible(from: root) { model.listsContents($0) && model.expanded.contains($0.id) }
+    }
+
     var body: some View {
+        let rows = rows
         ScrollViewReader { proxy in
-            List(selection: Binding(get: { model.selection?.id }, set: { select($0) })) {
-                if let root = model.root { NodeRow(model: model, node: root) }
+            List(selection: Binding(get: { model.selection.map { SidebarRow.ID.node($0.id) } },
+                                    set: { id in model.select(rows.first { $0.id == id }?.node) })) {
+                ForEach(rows) { row in
+                    if let hidden = row.hidden {
+                        Text("\(hidden.formatted()) kleinere Objekte ausgeblendet")
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, NodeRow.indent(row.depth))
+                            .selectionDisabled()
+                    } else {
+                        NodeRow(model: model, node: row.node, depth: row.depth, size: row.node.size,
+                                opens: model.listsContents(row.node), isOpen: model.expanded.contains(row.node.id))
+                    }
+                }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 0) {
@@ -235,11 +286,13 @@ struct SidebarView: View {
                 .background(.bar)
             }
             // Am List-Objekt befestigt, reagiert das Menü auf der ganzen Zeile.
-            .contextMenu(forSelectionType: ObjectIdentifier.self) { ids in
-                if let id = ids.first, let node = node(for: id) { NodeMenu(model: model, node: node) }
+            .contextMenu(forSelectionType: SidebarRow.ID.self) { ids in
+                if let row = rows.first(where: { ids.contains($0.id) }), row.hidden == nil {
+                    NodeMenu(model: model, node: row.node)
+                }
             }
             .onChange(of: model.selection?.id) { _, id in
-                if let id { proxy.scrollTo(id) }
+                if let id { proxy.scrollTo(SidebarRow.ID.node(id)) }
                 // Eine offene Vorschau folgt der Auswahl, wie im Finder.
                 if model.previewURL != nil { model.previewURL = model.selection?.url }
             }
@@ -247,6 +300,8 @@ struct SidebarView: View {
             .onKeyPress(.space) {
                 model.togglePreview() ? .handled : .ignored
             }
+            .onKeyPress(.rightArrow) { openSelection() }
+            .onKeyPress(.leftArrow) { closeSelection() }
             .overlay {
                 if model.root == nil {
                     Text("Noch nichts eingelesen").foregroundStyle(.secondary)
@@ -255,57 +310,59 @@ struct SidebarView: View {
         }
     }
 
-    private func select(_ id: ObjectIdentifier?) {
-        model.select(id.flatMap(node(for:)))
+    /// Pfeil nach rechts klappt auf, danach geht er zum ersten Eintrag.
+    private func openSelection() -> KeyPress.Result {
+        guard let node = model.selection, model.listsContents(node) else { return .ignored }
+        if !model.expanded.contains(node.id) {
+            model.setExpanded(node, true)
+        } else if let first = node.children.first {
+            model.select(first)
+        }
+        return .handled
     }
 
-    private func node(for id: ObjectIdentifier) -> FileNode? {
-        guard let root = model.root else { return nil }
-        // Nur aufgeklappte Zweige können angeklickt werden, also nur diese durchsuchen.
-        var stack = [root]
-        while let node = stack.popLast() {
-            if node.id == id { return node }
-            if model.expanded.contains(node.id) { stack.append(contentsOf: node.children) }
+    /// Pfeil nach links klappt zu, danach geht er zum übergeordneten Ordner.
+    private func closeSelection() -> KeyPress.Result {
+        guard let node = model.selection else { return .ignored }
+        if model.listsContents(node) && model.expanded.contains(node.id) {
+            model.setExpanded(node, false)
+        } else if node !== model.root, let parent = node.parent {
+            model.select(parent)
         }
-        return nil
+        return .handled
     }
 }
 
 struct NodeRow: View {
     let model: AppModel
     let node: FileNode
+    let depth: Int
+    let size: Int64
+    let opens: Bool
+    let isOpen: Bool
 
-    /// Mehr Zeilen pro Ordner würden die Liste träge machen.
-    private static let limit = 500
+    static func indent(_ depth: Int) -> CGFloat { CGFloat(depth) * 12 }
 
     var body: some View {
-        if model.showsContents(node) || model.listedPackages.contains(node.id) {
-            DisclosureGroup(isExpanded: Binding(
-                get: { model.expanded.contains(node.id) },
-                set: { open in
-                    if open { model.expanded.insert(node.id) } else { model.expanded.remove(node.id) }
-                })) {
-                if model.expanded.contains(node.id) {
-                    ForEach(node.children.prefix(Self.limit)) { NodeRow(model: model, node: $0) }
-                    if node.children.count > Self.limit {
-                        Text("\((node.children.count - Self.limit).formatted()) kleinere Objekte ausgeblendet")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } label: { label }
-        } else {
-            label
-        }
-    }
-
-    private var label: some View {
-        HStack {
+        HStack(spacing: 4) {
+            Button { model.setExpanded(node, !isOpen) } label: {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(isOpen ? 90 : 0))
+                    .frame(width: 14, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .opacity(opens ? 1 : 0)
+            .disabled(!opens)
+            .accessibilityHidden(!opens)
+            .accessibilityLabel(isOpen ? String(localized: "Zuklappen") : String(localized: "Aufklappen"))
             Label(node.displayName, systemImage: node.symbol).lineLimit(1)
             Spacer()
-            Text(node.size.byteText).monospacedDigit().foregroundStyle(.secondary)
+            Text(size.byteText).monospacedDigit().foregroundStyle(.secondary)
         }
-        .tag(node.id)
-        .id(node.id)
+        .padding(.leading, Self.indent(depth))
     }
 }
 

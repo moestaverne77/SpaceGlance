@@ -21,7 +21,7 @@ final class AppModel: Identifiable {
     private(set) var root: FileNode?
     private(set) var zoomRoot: FileNode?
     var selection: FileNode?
-    var expanded: Set<ObjectIdentifier> = []
+    private(set) var expanded: Set<ObjectIdentifier> = []
     /// Pakete, deren Inhalt auf Wunsch angezeigt wird.
     private(set) var openedPackages: Set<ObjectIdentifier> = []
     /// Pakete, die nur in der Ordnerliste offen sind, weil eine Datei darin ausgewählt wurde.
@@ -72,6 +72,17 @@ final class AppModel: Identifiable {
 
     /// Auch Pakete, in denen schon eine Datei ausgewählt wurde.
     func listsContents(_ node: FileNode) -> Bool { showsContents(node) || listedPackages.contains(node.id) }
+
+    /// Klappt einen Ordner in der Liste auf oder zu.
+    func setExpanded(_ node: FileNode, _ open: Bool) {
+        if open {
+            expanded.insert(node.id)
+        } else {
+            expanded.remove(node.id)
+            // Eine Auswahl im zugeklappten Ordner wäre nicht mehr zu sehen.
+            if let selection, selection !== node, selection.isInside(node) { self.selection = node }
+        }
+    }
 
     func togglePackage(_ node: FileNode) {
         listedPackages.remove(node.id)

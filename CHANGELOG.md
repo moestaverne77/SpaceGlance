@@ -1,5 +1,12 @@
 # Versionsverlauf / Changelog
 
+## 1.4.2
+### Deutsch
+- Möglichen Absturz beim Zuklappen von Ordnern in der Ordnerliste behoben
+
+### English
+- Fixed a possible crash when collapsing folders in the folder list
+
 ## 1.4.1
 ### Deutsch
 - Wer mag, kann SpaceGlance mit einem Kaffee über PayPal unterstützen. Die App bleibt kostenlos.
