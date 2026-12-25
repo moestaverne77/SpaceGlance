@@ -58,7 +58,7 @@ struct RemoveAppView: View {
             }
         }
         .padding(20)
-        .frame(width: 620, height: 460)
+        .frame(minWidth: 620, idealWidth: 720, maxWidth: .infinity, minHeight: 460, idealHeight: 540, maxHeight: .infinity)
         .task {
             let app = node.url
             let found = await Task.detached { Leftovers.find(for: app) }.value

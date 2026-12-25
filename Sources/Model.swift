@@ -30,7 +30,6 @@ final class AppModel {
     var previewURL: URL?
     var trashCandidate: FileNode?
     var appToRemove: FileNode?
-    var showCleanup = false
     var errorMessage: String?
     var showFolderPicker = false
     private var kindTotals: [String: KindTotal] = [:]

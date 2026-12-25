@@ -17,6 +17,10 @@ struct SpaceGlanceApp: App {
         Window("SpaceGlance Hilfe", id: "help") { HelpView() }
             .windowResizability(.contentSize)
 
+        Window("Aufräumen", id: "cleanup") { CleanupView(model: model) }
+            .defaultSize(width: 760, height: 600)
+            .windowResizability(.contentMinSize)
+
         Window("Software-Update", id: "update") { UpdateView() }
             .windowResizability(.contentSize)
     }
@@ -48,7 +52,7 @@ struct AppCommands: Commands {
         }
 
         CommandGroup(after: .newItem) {
-            Button("Aufräumen …") { openWindow(id: "main"); model.showCleanup = true }
+            Button("Aufräumen …") { openWindow(id: "cleanup") }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
         }
 

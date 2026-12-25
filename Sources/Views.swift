@@ -5,6 +5,8 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @Bindable var model: AppModel
     @State private var showKinds = true
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
         NavigationSplitView {
@@ -38,7 +40,6 @@ struct ContentView: View {
         .quickLookPreview($model.previewURL)
         .updateNotice()
         .task { await UpdateChecker.shared.autoCheckIfNeeded() }
-        .sheet(isPresented: $model.showCleanup) { CleanupView(model: model) }
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog(String(localized: "„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?"),
                             isPresented: Binding(get: { model.trashCandidate != nil },
@@ -49,8 +50,10 @@ struct ContentView: View {
         } message: { node in
             Text("\(node.size.byteText)\n\(node.url.path)")
         }
-        .alert("Das hat nicht geklappt", isPresented: Binding(get: { model.errorMessage != nil },
-                                                              set: { if !$0 { model.errorMessage = nil } })) {
+        // Nur im aktiven Fenster melden: Fehler aus "Aufräumen" erscheinen dort.
+        .alert("Das hat nicht geklappt",
+               isPresented: Binding(get: { activeState == .key && model.errorMessage != nil },
+                                    set: { if !$0 && activeState == .key { model.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
@@ -116,7 +119,7 @@ struct ContentView: View {
             Button("Neu einlesen", systemImage: "arrow.clockwise") { model.rescan() }
                 .disabled(model.root == nil)
                 .help("Neu einlesen")
-            Button("Aufräumen", systemImage: "sparkles") { model.showCleanup = true }
+            Button("Aufräumen", systemImage: "sparkles") { openWindow(id: "cleanup") }
                 .help("Aufräumen: typische Platzfresser finden")
             Button("Übersicht", systemImage: "eye") { model.previewURL = model.selection?.url }
                 .disabled(model.selection == nil)

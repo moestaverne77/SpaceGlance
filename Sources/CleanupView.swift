@@ -3,6 +3,7 @@ import SwiftUI
 struct CleanupView: View {
     let model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.controlActiveState) private var activeState
     @State private var items: [Cleanup.Item]?
     @State private var trashSize: Int64 = 0
     @State private var chosen: Set<URL> = []
@@ -14,7 +15,6 @@ struct CleanupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Aufräumen").font(.headline)
             Text("Hake an, was in den Papierkorb soll. Der Platz wird erst frei, wenn der Papierkorb geleert ist.")
                 .foregroundStyle(.secondary)
 
@@ -53,7 +53,7 @@ struct CleanupView: View {
             }
         }
         .padding(20)
-        .frame(width: 640, height: 520)
+        .frame(minWidth: 640, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
         .task { await reload() }
         .confirmationDialog("Papierkorb endgültig leeren?", isPresented: $confirmEmpty) {
             Button("Endgültig löschen", role: .destructive) {
@@ -65,8 +65,9 @@ struct CleanupView: View {
             Text("Alles im Papierkorb wird gelöscht, auch von angeschlossenen Laufwerken. Das lässt sich nicht widerrufen.")
         }
         // Fehler hier zeigen, sonst läge die Meldung hinter diesem Fenster.
-        .alert("Das hat nicht geklappt", isPresented: Binding(get: { model.errorMessage != nil },
-                                                              set: { if !$0 { model.errorMessage = nil } })) {
+        .alert("Das hat nicht geklappt",
+               isPresented: Binding(get: { activeState == .key && model.errorMessage != nil },
+                                    set: { if !$0 && activeState == .key { model.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
