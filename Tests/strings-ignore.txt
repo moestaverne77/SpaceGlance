@@ -63,3 +63,12 @@ x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles
 do shell script \"%@\" with administrator privileges
 en_US_POSIX
 yyyy-MM-dd-HHmmss
+Data
+Library/Containers/com.apple.photolibraryd/Data/Library/Preferences/com.apple.photolibraryd.plist
+System
+SystemLibraryPath
+Volumes
+com.apple.Photos
+end timeout
+tell application id \"com.apple.Photos\" to spotlight media item id \"%@\"\n
+with timeout of 20 seconds\n

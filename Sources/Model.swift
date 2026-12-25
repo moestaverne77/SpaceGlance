@@ -40,6 +40,8 @@ final class AppModel {
     var trashCandidate: FileNode?
     var appToRemove: FileNode?
     var errorMessage: String?
+    var photoToDelete: PhotoLibrary.Photo?
+    var photoDeleted = false
     var showFolderPicker = false
     private var kindTotals: [String: KindTotal] = [:]
     private var scanTask: Task<Void, Never>?
@@ -141,6 +143,21 @@ final class AppModel {
     }
 
     func reveal(_ node: FileNode) { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
+
+    func showInPhotos(_ photo: PhotoLibrary.Photo) {
+        Task { if let message = await PhotoLibrary.show(photo) { errorMessage = message } }
+    }
+
+    /// Die Kachel bleibt stehen: Der Platz wird erst frei, wenn "Zuletzt gelöscht" geleert ist.
+    func deleteInPhotos(_ photo: PhotoLibrary.Photo) {
+        Task {
+            do {
+                photoDeleted = try await PhotoLibrary.delete(photo)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
 
     func copyPath(_ node: FileNode) {
         NSPasteboard.general.clearContents()

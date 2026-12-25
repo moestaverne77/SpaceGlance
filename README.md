@@ -48,6 +48,7 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 ### Sicher löschen
 
 - Dateien kommen in den Papierkorb und werden nicht sofort gelöscht. Endgültig sind nur das Leeren des Papierkorbs und das Löschen von Schnappschüssen, beides mit Rückfrage.
+- Einzelne Fotos zeigt oder löscht SpaceGlance über die Fotos-App. Die Mediathek bleibt dabei heil.
 - Sind Administratorrechte nötig, fragt macOS nach dem Passwort. SpaceGlance sieht es nie.
 
 ### Updates und Sprache

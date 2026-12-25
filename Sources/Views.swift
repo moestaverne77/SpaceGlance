@@ -53,6 +53,20 @@ struct ContentView: View {
         } message: { node in
             Text("\(node.size.byteText)\n\(node.url.path)")
         }
+        .confirmationDialog("Foto in Fotos löschen?",
+                            isPresented: Binding(get: { model.photoToDelete != nil },
+                                                 set: { if !$0 { model.photoToDelete = nil } }),
+                            presenting: model.photoToDelete) { photo in
+            Button("In Fotos löschen", role: .destructive) { model.deleteInPhotos(photo) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { _ in
+            Text("Mit iCloud-Fotos verschwindet es auf allen deinen Geräten. In Fotos liegt es noch bis zu 30 Tage unter „Zuletzt gelöscht“.")
+        }
+        .alert("Foto gelöscht", isPresented: $model.photoDeleted) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Der Platz wird erst frei, wenn du in Fotos das Album „Zuletzt gelöscht“ leerst.")
+        }
         // Nur im aktiven Fenster melden: Fehler aus "Aufräumen" erscheinen dort.
         .alert("Das hat nicht geklappt",
                isPresented: Binding(get: { activeState == .key && model.errorMessage != nil },
@@ -317,6 +331,10 @@ struct NodeMenu: View {
         if node.url.pathExtension.lowercased() != "photoslibrary" {
             Button(node.isDirectory && !node.isPackage ? String(localized: "Im Finder öffnen")
                                                        : String(localized: "Öffnen")) { model.open(node) }
+        }
+        if let photo = PhotoLibrary.photo(for: node) {
+            Button("In Fotos zeigen") { model.showInPhotos(photo) }
+            Button("In Fotos löschen …", role: .destructive) { model.photoToDelete = photo }
         }
         Button("Übersicht") { model.previewURL = node.url }
         Button("Im Finder zeigen") { model.reveal(node) }

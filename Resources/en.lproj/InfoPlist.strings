@@ -1,1 +1,2 @@
-"NSAppleEventsUsageDescription" = "SpaceGlance asks the Finder to move items to the Trash that require administrator rights.";
+"NSAppleEventsUsageDescription" = "SpaceGlance asks the Finder to move items to the Trash that require administrator rights, and the Photos app to show a photo.";
+"NSPhotoLibraryUsageDescription" = "SpaceGlance needs access to delete the photos you select.";

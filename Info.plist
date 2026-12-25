@@ -15,5 +15,6 @@
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>NSHumanReadableCopyright</key><string>© 2026 Moritz Hertel</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSAppleEventsUsageDescription</key><string>SpaceGlance bittet den Finder, Objekte in den Papierkorb zu legen, für die Administratorrechte nötig sind.</string>
+<key>NSAppleEventsUsageDescription</key><string>SpaceGlance bittet den Finder, Objekte mit Administratorrechten in den Papierkorb zu legen, und die Fotos-App, ein Foto zu zeigen.</string>
+<key>NSPhotoLibraryUsageDescription</key><string>SpaceGlance braucht den Zugriff, um Fotos zu löschen, die du auswählst.</string>
 </dict></plist>

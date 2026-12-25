@@ -165,3 +165,16 @@
 "Alle anzeigen" = "Show All";
 "Nur %@" = "Only %@";
 "Keine passenden Dateien in diesem Ordner." = "No matching files in this folder.";
+"Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Fotos den Zugriff." = "Allow SpaceGlance access in System Settings › Privacy & Security › Photos.";
+"In der System-Fotomediathek gibt es dieses Foto nicht, oder es ist schon gelöscht." = "This photo isn't in the System Photo Library, or it has already been deleted.";
+"Es ließ sich nicht bestätigen, dass die Datei zur System-Fotomediathek gehört. Es wurde nichts gelöscht. Benutze stattdessen „In Fotos zeigen“." = "Couldn't confirm that this file belongs to the System Photo Library. Nothing was deleted. Use Show in Photos instead.";
+"Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, Fotos zu steuern." = "Allow SpaceGlance to control Photos in System Settings › Privacy & Security › Automation.";
+"Fotos konnte das Bild nicht zeigen. Prüfe, ob dort die Mediathek „%@“ geöffnet ist." = "Photos couldn't show this item. Check that the library “%@” is open there.";
+"Foto in Fotos löschen?" = "Delete photo in Photos?";
+"In Fotos löschen" = "Delete in Photos";
+"In Fotos löschen …" = "Delete in Photos…";
+"In Fotos zeigen" = "Show in Photos";
+"Mit iCloud-Fotos verschwindet es auf allen deinen Geräten. In Fotos liegt es noch bis zu 30 Tage unter „Zuletzt gelöscht“." = "With iCloud Photos, it disappears from all your devices. It stays in Recently Deleted in Photos for up to 30 days.";
+"Foto gelöscht" = "Photo deleted";
+"Der Platz wird erst frei, wenn du in Fotos das Album „Zuletzt gelöscht“ leerst." = "The space is only freed when you empty the Recently Deleted album in Photos.";
+"Einzelne Fotos löschst du im Kontextmenü mit „In Fotos löschen“. Das übernimmt die Fotos-App, damit deine Mediathek heil bleibt. Es geht nur mit Originalen der System-Fotomediathek." = "To delete single photos, use Delete in Photos in the context menu. Photos does the work, so your library stays intact. This only works for originals in the System Photo Library.";

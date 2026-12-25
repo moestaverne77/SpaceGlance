@@ -45,5 +45,15 @@ func treemapTests() -> Int {
 
     let all = TreemapLayout.make(root: root, in: bounds, openedPackages: [])
     expect(all.tiles.contains { $0.node === app } && !all.tiles.contains { $0.node.name == "innen.dmg" })
+
+    let uuid = "0A1B2C3D-1111-2222-3333-ABCDEF012345"
+    expect(PhotoLibrary.uuid(path: ["originals", "0", uuid + ".heic"]) == uuid)
+    expect(PhotoLibrary.uuid(path: ["originals", "0", uuid + "_3.mov"]) == uuid)
+    expect(PhotoLibrary.uuid(path: ["resources", "derivatives", "0", uuid + "_1_105_c.jpeg"]) == nil)
+    expect(PhotoLibrary.uuid(path: ["originals", "0", "Photos.sqlite"]) == nil)
+    expect(PhotoLibrary.uuid(path: ["originals", "0", uuid + "\" & x.heic"]) == nil)
+    let library = URL(fileURLWithPath: "/Users/x/Pictures/A.photoslibrary")
+    expect(PhotoLibrary.contains(library, URL(fileURLWithPath: "/System/Volumes/Data/Users/x/Pictures/A.photoslibrary/originals/0/a.heic")))
+    expect(!PhotoLibrary.contains(library, URL(fileURLWithPath: "/Users/x/Pictures/B.photoslibrary/originals/0/a.heic")))
     return failed
 }

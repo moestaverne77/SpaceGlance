@@ -21,6 +21,7 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: 2, title: String(localized: "Löschen"), symbol: "trash", paragraphs: [
             String(localized: "Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst."),
+            String(localized: "Einzelne Fotos löschst du im Kontextmenü mit „In Fotos löschen“. Das übernimmt die Fotos-App, damit deine Mediathek heil bleibt. Es geht nur mit Originalen der System-Fotomediathek."),
             String(localized: "Gehören Dateien dem Administrator, übernimmt der Finder und fragt nach deinem Passwort. SpaceGlance sieht es nie.")
         ]),
         HelpTopic(id: 3, title: String(localized: "Aufräumen"), symbol: "sparkles", paragraphs: [

@@ -77,6 +77,12 @@ struct AppCommands: Commands {
             Button("In den Papierkorb legen …") { model.requestTrash(model.selection) }
                 .keyboardShortcut(.delete)
                 .disabled(!model.canTrash)
+            Divider()
+            let photo = model.selection.flatMap(PhotoLibrary.photo(for:))
+            Button("In Fotos zeigen") { if let photo { model.showInPhotos(photo) } }
+                .disabled(photo == nil)
+            Button("In Fotos löschen …") { openWindow(id: "main"); model.photoToDelete = photo }
+                .disabled(photo == nil)
         }
 
         CommandGroup(replacing: .help) {
