@@ -20,7 +20,7 @@ Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugrif
 
 - **Kachelansicht:** Jede Kachel ist eine Datei oder ein Paket, ihre Fläche entspricht dem belegten Platz. Ein Doppelklick vergrößert den Ordner.
 - **Ordnerliste:** Alle Ordner nach Größe sortiert und mit der Kachelansicht verknüpft.
-- **Dateiarten:** Größe und Anzahl je Dateiart. Ein Klick zeigt nur ihre Dateien, vergrößert auf die ganze Fläche.
+- **Dateiarten:** Größe und Anzahl je Dateiart. Ein Klick zeigt nur ihre Dateien, vergrößert auf die ganze Fläche. Bei Paketen wie der Fotomediathek erscheinen die einzelnen Dateien darin.
 - **Speicherbalken:** Zeigt unten links, wie voll das Volume ist und welche Dateiarten es füllen. Löschbarer Speicher zählt als verfügbar, wie in den Systemeinstellungen.
 - **Pakete als ein Objekt:** Apps, Fotomediathek und virtuelle Maschinen erscheinen als Ganzes. Ihr Inhalt lässt sich ansehen, ist aber vor dem Löschen geschützt.
 - **Ehrlich gezählt:** Mehrfach verknüpfte Dateien und APFS-Kopien zählen nur einmal.
@@ -38,6 +38,7 @@ Das Fenster *Aufräumen* (⇧⌘A) sammelt typische Platzfresser. Nichts ist vor
 - **Xcode-Zwischendaten, Caches und Protokolle**
 - **iPhone- und iPad-Backups**
 - **Papierkorb:** Größe ansehen und leeren.
+- **Zuletzt gelöscht in Fotos:** Zeigt, wie viel dort noch Platz belegt, und öffnet die Mediathek.
 
 ### Apps vollständig entfernen
 
@@ -64,6 +65,8 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 - **Clean Up (⇧⌘A):** local Time Machine snapshots, installer files, Xcode build data, caches, logs, device backups, and the Trash. Nothing is preselected.
 - **Remove apps completely:** lists related settings, caches, containers, and crash reports. Only clear matches are preselected.
 - **Safe by design:** files go to the Trash, and package contents are protected from deletion.
+- **Photos:** show or delete single items through the Photos app, and see how much is in Recently Deleted.
+- **File type filter:** click a file type to see only its files, enlarged with a smooth transition.
 - **In-app updates:** see what's new and install after confirming. Signature and notarization are verified first.
 
 **[Manual](docs/Help.md)** · Requires macOS 27.
