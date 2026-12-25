@@ -5,6 +5,10 @@ struct ColumnsView: View {
     let model: AppModel
     @State private var sizes = ColumnSizes()
     @FocusState private var focused: ObjectIdentifier?
+    /// Von Hand eingestellte Breiten, je Ordner.
+    @State private var widths: [ObjectIdentifier: CGFloat] = [:]
+    /// Breite neuer Spalten: die zuletzt eingestellte.
+    @State private var usualWidth = ColumnWidth.stored
 
     private struct SizesKey: Equatable {
         let root: ObjectIdentifier?
@@ -33,9 +37,15 @@ struct ColumnsView: View {
                                 .focused($focused, equals: folder.id)
                                 .onKeyPress(.leftArrow) { moveLeft(from: index, in: folders) }
                                 .onKeyPress(.rightArrow) { moveRight() }
-                                .frame(width: 280)
+                                .frame(width: width(of: folder))
                                 .id(index)
-                            Divider()
+                            ColumnDivider(width: width(of: folder),
+                                          resize: { widths[folder.id] = $0 },
+                                          finish: { finishResizing(folder, in: folders) },
+                                          fit: {
+                                              widths[folder.id] = ColumnWidth.fitting(sizes.entries(of: folder))
+                                          })
+                                .zIndex(1)
                         }
                     }
                 }
@@ -54,6 +64,15 @@ struct ColumnsView: View {
         .task(id: SizesKey(root: model.zoomRoot?.id, revision: model.revision, kind: model.highlightedKind)) {
             if let root = model.zoomRoot { sizes = ColumnSizes(root: root, matching: model.kindFilter) }
         }
+    }
+
+    private func width(of folder: FileNode) -> CGFloat { widths[folder.id] ?? usualWidth }
+
+    /// Neue Spalten übernehmen die Breite, die schon offenen behalten ihre.
+    private func finishResizing(_ folder: FileNode, in folders: [FileNode]) {
+        for other in folders where widths[other.id] == nil { widths[other.id] = usualWidth }
+        usualWidth = width(of: folder)
+        ColumnWidth.stored = usualWidth
     }
 
     private func selected(in index: Int, of folders: [FileNode]) -> FileNode? {
@@ -77,6 +96,67 @@ struct ColumnsView: View {
     }
 }
 
+@MainActor private enum ColumnWidth {
+    static let range: ClosedRange<CGFloat> = 180...900
+
+    static var stored: CGFloat {
+        get {
+            let width = UserDefaults.standard.double(forKey: "columnWidth")
+            return width == 0 ? 280 : clamp(width)
+        }
+        set { UserDefaults.standard.set(Double(newValue), forKey: "columnWidth") }
+    }
+
+    static func clamp(_ width: CGFloat) -> CGFloat { min(max(width, range.lowerBound), range.upperBound) }
+
+    /// So breit, dass der längste Name ganz zu sehen ist.
+    static func fitting(_ entries: [FileNode]) -> CGFloat {
+        let font = NSFont.preferredFont(forTextStyle: .body)
+        let longest = entries.prefix(FolderColumn.limit).map {
+            ($0.displayName as NSString).size(withAttributes: [.font: font]).width
+        }.max() ?? 0
+        // Platz für Symbol, Größe, Balken, Pfeil, Abstände und Rollbalken
+        return clamp(longest.rounded(.up) + 220)
+    }
+}
+
+/// Trennlinie zum Ziehen. Ein Doppelklick passt die Spalte an den längsten Namen an.
+private struct ColumnDivider: View {
+    let width: CGFloat
+    let resize: (CGFloat) -> Void
+    let finish: () -> Void
+    let fit: () -> Void
+    @State private var start: CGFloat?
+
+    var body: some View {
+        Divider()
+            .overlay {
+                Color.clear
+                    .frame(width: 9)
+                    .contentShape(Rectangle())
+                    .pointerStyle(.columnResize)
+                    // Global gemessen, denn die Linie wandert beim Ziehen mit.
+                    .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                        .onChanged { value in
+                            let from = start ?? width
+                            start = from
+                            resize(ColumnWidth.clamp(from + value.translation.width))
+                        }
+                        .onEnded { _ in
+                            start = nil
+                            finish()
+                        })
+                    .simultaneousGesture(TapGesture(count: 2).onEnded { fit() })
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Spaltenbreite")
+            .accessibilityAdjustableAction { direction in
+                resize(ColumnWidth.clamp(width + (direction == .increment ? 40 : -40)))
+                finish()
+            }
+    }
+}
+
 private struct FolderColumn: View {
     let model: AppModel
     let folder: FileNode
@@ -84,7 +164,7 @@ private struct FolderColumn: View {
     let selected: FileNode?
 
     /// Mehr Zeilen pro Ordner würden die Spalte träge machen.
-    private static let limit = 1000
+    static let limit = 1000
 
     var body: some View {
         let entries = sizes.entries(of: folder)
@@ -136,6 +216,7 @@ private struct ColumnRow: View {
         let share = min(1, Double(size) / Double(whole))
         HStack(spacing: 6) {
             Label(node.displayName, systemImage: node.symbol).lineLimit(1).truncationMode(.middle)
+                .help(node.displayName)
             Spacer(minLength: 4)
             Text(size.byteText).monospacedDigit().foregroundStyle(.secondary).fixedSize()
             Capsule().fill(.quaternary)

@@ -232,3 +232,5 @@
 "Als Spalten" = "as Columns";
 "Als Kacheln oder Spalten anzeigen" = "Show as tiles or columns";
 "Leerer Ordner" = "Empty Folder";
+"Ziehe an der Linie zwischen zwei Spalten, um die Breite zu ändern. Ein Doppelklick darauf zeigt die Namen ganz." = "Drag the line between two columns to change the width. Double-click it to show full names.";
+"Spaltenbreite" = "Column width";

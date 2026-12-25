@@ -20,6 +20,7 @@ struct HelpTopic: Identifiable {
             String(localized: "Ein Klick wählt aus, ein Doppelklick vergrößert den Ordner. Mit ⌘↑ gehst du eine Ebene höher."),
             String(localized: "Der Balken unten links zeigt, wie voll das Volume ist. Löschbarer Speicher zählt dabei als verfügbar, wie in den Systemeinstellungen."),
             String(localized: "Oben wechselst du zwischen Kacheln (⌘1) und Spalten (⌘2). In den Spalten steht das Größte immer oben, und die Pfeiltasten führen durch die Ordner."),
+            String(localized: "Ziehe an der Linie zwischen zwei Spalten, um die Breite zu ändern. Ein Doppelklick darauf zeigt die Namen ganz."),
             String(localized: "In Ordnerliste und Spalten zeigt die Leertaste eine Vorschau."),
             String(localized: "Klicke rechts auf eine Dateiart, um nur ihre Dateien zu sehen. Ein zweiter Klick oder die Esc-Taste zeigt wieder alles."),
             String(localized: "Bei Paketen wie der Fotomediathek erscheinen dabei die einzelnen Dateien darin.")
