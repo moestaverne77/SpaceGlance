@@ -167,7 +167,9 @@ struct StatusLine: View {
             if let kind, node == nil {
                 Text("Nur \(kind)").lineLimit(1)
             } else {
-                Text((node ?? model.zoomRoot)?.url.path ?? "").lineLimit(1).truncationMode(.middle)
+                let shown = node ?? model.zoomRoot
+                Text(shown?.locationText ?? "").lineLimit(1).truncationMode(.middle)
+                    .help(shown?.url.path ?? "")
             }
             Spacer()
             Text(size?.byteText ?? "").monospacedDigit()

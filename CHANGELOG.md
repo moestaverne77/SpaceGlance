@@ -4,10 +4,12 @@
 ### Deutsch
 - Mehrere Fenster gleichzeitig, jedes mit eigenem Ordner oder Volume (⌘N)
 - Spaltenansicht (⌘2): Schritt für Schritt zu den größten Ordnern und Dateien
+- Name und Ort statt langer Pfade, auch beim Aufräumen und Entfernen von Apps
 
 ### English
 - Several windows at once, each with its own folder or volume (⌘N)
 - Column view (⌘2): step by step to the largest folders and files
+- Names and locations instead of long paths, also when cleaning up and removing apps
 
 ## 1.3.0
 ### Deutsch

@@ -25,11 +25,11 @@ struct RemoveAppView: View {
                 .foregroundStyle(.secondary)
 
             List {
-                row(isOn: $removeApp, path: node.url.path, size: node.size, note: String(localized: "App"))
+                row(isOn: $removeApp, url: node.url, size: node.size, note: String(localized: "App"))
                 ForEach(items ?? []) { item in
                     row(isOn: Binding(get: { chosen.contains(item.url) },
                                       set: { if $0 { chosen.insert(item.url) } else { chosen.remove(item.url) } }),
-                        path: item.url.path, size: item.size,
+                        url: item.url, size: item.size,
                         note: note(for: item.match))
                 }
                 if items == nil {
@@ -76,13 +76,10 @@ struct RemoveAppView: View {
         }
     }
 
-    private func row(isOn: Binding<Bool>, path: String, size: Int64, note: String) -> some View {
+    private func row(isOn: Binding<Bool>, url: URL, size: Int64, note: String) -> some View {
         Toggle(isOn: isOn) {
             HStack {
-                VStack(alignment: .leading) {
-                    Text((path as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle).help(path)
-                    Text(note).font(.caption).foregroundStyle(.secondary)
-                }
+                FileLabel(url: url, note: note)
                 Spacer()
                 Text(size.byteText).monospacedDigit().foregroundStyle(.secondary)
             }

@@ -162,8 +162,7 @@ struct CleanupView: View {
                     Toggle(isOn: Binding(get: { chosen.contains(item.url) },
                                          set: { if $0 { chosen.insert(item.url) } else { chosen.remove(item.url) } })) {
                         HStack {
-                            Text((item.url.path as NSString).abbreviatingWithTildeInPath)
-                                .lineLimit(1).truncationMode(.middle).help(item.url.path)
+                            FileLabel(url: item.url)
                             Spacer()
                             Text(item.size.byteText).monospacedDigit().foregroundStyle(.secondary)
                         }

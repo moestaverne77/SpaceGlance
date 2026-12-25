@@ -156,12 +156,7 @@ struct DuplicatesView: View {
         HStack {
             Toggle(isOn: Binding(get: { search.chosen.contains(file.url) },
                                  set: { if $0 { search.chosen.insert(file.url) } else { search.chosen.remove(file.url) } })) {
-                VStack(alignment: .leading) {
-                    Text(file.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                    Text((file.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
-                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                }
-                .help(file.url.path)
+                FileLabel(url: file.url)
             }
             .disabled(!search.mayChoose(file, in: group))
             Spacer()
