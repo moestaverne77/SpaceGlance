@@ -21,13 +21,14 @@ Für die Anzeige von „Zuletzt gelöscht“ liest SpaceGlance eine kurzlebige K
 ### Sehen, was Platz belegt
 
 - **Kachelansicht:** Jede Kachel ist eine Datei oder ein Paket, ihre Fläche entspricht dem belegten Platz. Ein Doppelklick vergrößert den Ordner.
+- **Spaltenansicht (⌘2):** Ordner nebeneinander wie im Finder, das Größte immer oben. So kommst du Schritt für Schritt zu den Platzfressern.
 - **Ordnerliste:** Alle Ordner nach Größe sortiert und mit der Kachelansicht verknüpft.
 - **Dateiarten:** Größe und Anzahl je Dateiart. Ein Klick zeigt nur ihre Dateien, vergrößert auf die ganze Fläche. Bei Paketen wie der Fotomediathek erscheinen die einzelnen Dateien darin.
 - **Speicherbalken:** Zeigt unten links, wie voll das Volume ist und welche Dateiarten es füllen. Löschbarer Speicher zählt als verfügbar, wie in den Systemeinstellungen.
 - **Pakete als ein Objekt:** Apps, Fotomediathek und virtuelle Maschinen erscheinen als Ganzes. Ihr Inhalt lässt sich ansehen, ist aber vor dem Löschen geschützt.
 - **Ehrlich gezählt:** Mehrfach verknüpfte Dateien und APFS-Kopien zählen nur einmal.
 
-Ganze Laufwerke oder einzelne Ordner lassen sich einlesen, auch per Drag & Drop. Mehrere Fenster (⌘N) zeigen verschiedene Ordner oder Volumes nebeneinander. Die Leertaste zeigt in der Ordnerliste eine Vorschau.
+Ganze Laufwerke oder einzelne Ordner lassen sich einlesen, auch per Drag & Drop. Mehrere Fenster (⌘N) zeigen verschiedene Ordner oder Volumes nebeneinander. Die Leertaste zeigt in Ordnerliste und Spalten eine Vorschau.
 
 ### Aufräumen
 
@@ -67,7 +68,7 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 
 ## Features in English
 
-- **See what uses space:** treemap, folder list sorted by size, file types with colors, and a storage bar for the whole volume.
+- **See what uses space:** treemap, columns with the largest items first (⌘2), folder list sorted by size, file types with colors, and a storage bar for the whole volume.
 - **Clean Up (⇧⌘A):** local Time Machine snapshots, installer files, Xcode build data, caches, logs, device backups, and the Trash. Nothing is preselected.
 - **Find duplicates (⇧⌘D):** files with exactly the same content, even if renamed. At least one file per group is always kept.
 - **Remove apps completely:** lists related settings, caches, containers, and crash reports. Only clear matches are preselected.

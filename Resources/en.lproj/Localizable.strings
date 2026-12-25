@@ -59,11 +59,9 @@
 "Im Finder zeigen" = "Show in Finder";
 "Im Finder öffnen" = "Open in Finder";
 "In Fotos öffnen" = "Open in Photos";
-"In Kachelansicht vergrößern" = "Zoom In Treemap";
 "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird." = "In Settings (⌘,) you choose the language and whether to check for updates at launch.";
 "In den Papierkorb legen" = "Move to Trash";
 "In den Papierkorb legen …" = "Move to Trash…";
-"In der Ordnerliste zeigt die Leertaste eine Vorschau." = "In the folder list, press Space for a preview.";
 "Installationsdateien" = "Installer files";
 "Installieren und neu starten" = "Install and Relaunch";
 "Installiert ist Version %@." = "Version %@ is installed.";
@@ -225,3 +223,12 @@
 "Neues Fenster" = "New Window";
 "Das zugehörige Fenster ist geschlossen" = "The related window is closed";
 "Mit ⌘N öffnest du weitere Fenster, zum Beispiel um zwei Ordner oder Laufwerke zu vergleichen." = "Press ⌘N to open more windows, for example to compare two folders or drives.";
+"Oben wechselst du zwischen Kacheln (⌘1) und Spalten (⌘2). In den Spalten steht das Größte immer oben, und die Pfeiltasten führen durch die Ordner." = "Switch between tiles (⌘1) and columns (⌘2) at the top. In columns, the largest item is always first, and the arrow keys take you through the folders.";
+"In Ordnerliste und Spalten zeigt die Leertaste eine Vorschau." = "Press Space in the folder list or in columns for a preview.";
+"Ansicht" = "View";
+"Kacheln" = "Tiles";
+"Spalten" = "Columns";
+"Als Kacheln" = "as Tiles";
+"Als Spalten" = "as Columns";
+"Als Kacheln oder Spalten anzeigen" = "Show as tiles or columns";
+"Leerer Ordner" = "Empty Folder";

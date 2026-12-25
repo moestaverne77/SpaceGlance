@@ -110,7 +110,10 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 // Mit Vollzugriff bliebe der Rat wirkungslos: Einige Ordner sperrt macOS für jede App.
                 if !model.locked.isEmpty && !model.fullDiskAccess { AccessBanner(count: model.locked.count) }
-                TreemapView(model: model)
+                switch model.viewMode {
+                case .tiles: TreemapView(model: model)
+                case .columns: ColumnsView(model: model)
+                }
             }
         } else {
             StartView(model: model)
@@ -122,6 +125,14 @@ struct ContentView: View {
             Button("Eine Ebene höher", systemImage: "chevron.up") { model.zoomOut() }
                 .disabled(!model.canZoomOut)
                 .help("Eine Ebene höher")
+        }
+        ToolbarItem {
+            Picker("Ansicht", selection: $model.viewMode) {
+                Label("Kacheln", systemImage: "square.grid.3x3.square").tag(ViewMode.tiles)
+                Label("Spalten", systemImage: "rectangle.split.3x1").tag(ViewMode.columns)
+            }
+            .pickerStyle(.segmented)
+            .help("Als Kacheln oder Spalten anzeigen")
         }
         ToolbarItemGroup {
             Button("Ordner öffnen", systemImage: "folder") { model.showFolderPicker = true }
@@ -234,9 +245,7 @@ struct SidebarView: View {
             }
             // Leertaste öffnet und schließt die Vorschau, wie im Finder.
             .onKeyPress(.space) {
-                guard let node = model.selection else { return .ignored }
-                model.previewURL = model.previewURL == nil ? node.url : nil
-                return .handled
+                model.togglePreview() ? .handled : .ignored
             }
             .overlay {
                 if model.root == nil {
@@ -289,20 +298,9 @@ struct NodeRow: View {
         }
     }
 
-    private var symbol: String {
-        if node.isPackage {
-            switch node.url.pathExtension.lowercased() {
-            case "photoslibrary": return "photo.on.rectangle"
-            case "app": return "app"
-            default: return "shippingbox"
-            }
-        }
-        return node.isDirectory ? "folder" : "doc"
-    }
-
     private var label: some View {
         HStack {
-            Label(node.displayName, systemImage: symbol).lineLimit(1)
+            Label(node.displayName, systemImage: node.symbol).lineLimit(1)
             Spacer()
             Text(node.size.byteText).monospacedDigit().foregroundStyle(.secondary)
         }
@@ -311,14 +309,27 @@ struct NodeRow: View {
     }
 }
 
-/// Gemeinsames Kontextmenü für Liste und Kachelansicht.
+extension FileNode {
+    var symbol: String {
+        if isPackage {
+            switch url.pathExtension.lowercased() {
+            case "photoslibrary": return "photo.on.rectangle"
+            case "app": return "app"
+            default: return "shippingbox"
+            }
+        }
+        return isDirectory ? "folder" : "doc"
+    }
+}
+
+/// Gemeinsames Kontextmenü für Liste, Kacheln und Spalten.
 struct NodeMenu: View {
     let model: AppModel
     let node: FileNode
 
     var body: some View {
         if model.showsContents(node) {
-            Button("In Kachelansicht vergrößern") { model.zoom(to: node) }
+            Button("Vergrößern") { model.zoom(to: node) }
         }
         if node.isPackage && node !== model.root {
             Button(model.showsContents(node) ? String(localized: "Paketinhalt ausblenden")

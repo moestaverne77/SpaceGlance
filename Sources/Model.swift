@@ -13,6 +13,8 @@ struct FileKind: Identifiable {
     var shortLabel: String { label.components(separatedBy: " (.").first ?? label }
 }
 
+enum ViewMode: String { case tiles, columns }
+
 @MainActor @Observable
 final class AppModel: Identifiable {
     nonisolated let id = UUID()
@@ -29,6 +31,10 @@ final class AppModel: Identifiable {
     /// Die Kachelansicht zeigt nur diese Dateiart.
     var highlightedKind: String? { didSet { if highlightedKind != oldValue { kindChosenAt = .now } } }
     @ObservationIgnored private var kindChosenAt = Date.distantPast
+    /// Gilt je Fenster. Neue Fenster beginnen mit der zuletzt gewählten Ansicht.
+    var viewMode = ViewMode(rawValue: UserDefaults.standard.string(forKey: "viewMode") ?? "") ?? .tiles {
+        didSet { UserDefaults.standard.set(viewMode.rawValue, forKey: "viewMode") }
+    }
     private(set) var progress: ScanProgress?
     /// Pfade, die sich beim Einlesen nicht lesen ließen.
     private(set) var locked: [String] = []
@@ -63,6 +69,9 @@ final class AppModel: Identifiable {
     func showsContents(_ node: FileNode) -> Bool {
         node.isDirectory && (!node.isPackage || openedPackages.contains(node.id))
     }
+
+    /// Auch Pakete, in denen schon eine Datei ausgewählt wurde.
+    func listsContents(_ node: FileNode) -> Bool { showsContents(node) || listedPackages.contains(node.id) }
 
     func togglePackage(_ node: FileNode) {
         listedPackages.remove(node.id)
@@ -187,6 +196,13 @@ final class AppModel: Identifiable {
         refreshDeletedPhotos()
     }
 
+    /// Öffnet oder schließt die Vorschau der Auswahl.
+    func togglePreview() -> Bool {
+        guard let selection else { return false }
+        previewURL = previewURL == nil ? selection.url : nil
+        return true
+    }
+
     func copyPath(_ node: FileNode) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(node.url.path, forType: .string)
@@ -308,7 +324,10 @@ final class AppModel: Identifiable {
         }
         for ancestor in node.ancestors { ancestor.children.sort { $0.size > $1.size } }
         if let zoomRoot, zoomRoot.isInside(node) { self.zoomRoot = node.parent }
-        if let selection, selection.isInside(node) { self.selection = nil }
+        if let selection, selection.isInside(node) {
+            // In der Spaltenansicht bleibt der Ordner offen, sonst fielen alle Spalten zu.
+            self.selection = viewMode == .columns ? node.parent : nil
+        }
         node.parent?.children.removeAll { $0 === node }
         updateKinds()
     }

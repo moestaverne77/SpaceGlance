@@ -32,8 +32,22 @@ struct AppCommands: Commands {
     @FocusedValue(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
 
+    private func shows(_ mode: ViewMode) -> Binding<Bool> {
+        Binding(get: { model?.viewMode == mode }, set: { _ in model?.viewMode = mode })
+    }
+
     var body: some Commands {
         SidebarCommands()
+
+        CommandGroup(before: .sidebar) {
+            Toggle("Als Kacheln", isOn: shows(.tiles))
+                .keyboardShortcut("1")
+                .disabled(model == nil)
+            Toggle("Als Spalten", isOn: shows(.columns))
+                .keyboardShortcut("2")
+                .disabled(model == nil)
+            Divider()
+        }
 
         CommandGroup(after: .appInfo) {
             Button("Nach Updates suchen …") {

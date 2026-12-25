@@ -3,9 +3,11 @@
 ## 1.4.0
 ### Deutsch
 - Mehrere Fenster gleichzeitig, jedes mit eigenem Ordner oder Volume (⌘N)
+- Spaltenansicht (⌘2): Schritt für Schritt zu den größten Ordnern und Dateien
 
 ### English
 - Several windows at once, each with its own folder or volume (⌘N)
+- Column view (⌘2): step by step to the largest folders and files
 
 ## 1.3.0
 ### Deutsch

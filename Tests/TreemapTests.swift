@@ -47,6 +47,18 @@ func treemapTests() -> Int {
     let all = TreemapLayout.make(root: root, in: bounds, openedPackages: [])
     expect(all.tiles.contains { $0.node === app } && !all.tiles.contains { $0.node.name == "innen.dmg" })
 
+    // Spaltenansicht: Mit Filter zählt nur, was passt, und das Größte steht oben.
+    let plain = ColumnSizes(root: root, matching: nil)
+    expect(plain.size(of: folder) == 600 && plain.entries(of: root).count == 2)
+    let images2 = ColumnSizes(root: root) { $0 == "dmg" }
+    expect(images2.size(of: root) == 400 && images2.size(of: app) == 0)
+    expect(images2.entries(of: root).map(\.name) == ["Ordner"])
+    expect(images2.entries(of: folder).map(\.name) == ["a.dmg", "b.DMG"])
+    let apps2 = ColumnSizes(root: root) { $0 == "app" }
+    expect(apps2.size(of: root) == 400 && apps2.entries(of: app).count == 2)
+    let bare = ColumnSizes(root: root) { $0 == "" }
+    expect(bare.size(of: root) == 200 && bare.entries(of: folder).map(\.name) == ["ohne"])
+
     // Zu kleine Dateien hinterlassen kein Loch, ihre Fläche gehört dem Ordner.
     let crowded = FileNode(name: "Voll", isDirectory: true)
     _ = add("groß", 100_000, to: crowded)

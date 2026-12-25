@@ -85,3 +85,4 @@ DeviceIdentifier
 Library/Application Support/com.apple.TCC/TCC.db
 Name
 Roles
+viewMode

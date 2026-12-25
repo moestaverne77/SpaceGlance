@@ -130,28 +130,9 @@ struct TreemapView: View {
     }
 
     private var statusLine: some View {
-        let kind = model.filterLabel
         let node = hovered ?? model.selection
-        return HStack {
-            if let kind, node == nil {
-                Text("Nur \(kind)").lineLimit(1)
-            } else {
-                Text((node ?? model.zoomRoot)?.url.path ?? "").lineLimit(1).truncationMode(.middle)
-            }
-            Spacer()
-            Text((node?.size ?? (kind == nil ? model.zoomRoot?.size : layout.total))?.byteText ?? "").monospacedDigit()
-            if kind != nil {
-                // Als Abbrechen-Taste wirkt Esc im ganzen Fenster.
-                Button("Alle anzeigen") { model.highlightedKind = nil }
-                    .buttonStyle(.link)
-                    .keyboardShortcut(.cancelAction)
-            }
-        }
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 12)
-        // Feste Höhe, damit die Kachelansicht beim Filtern gleich groß bleibt.
-        .frame(height: 28)
+        let whole = model.highlightedKind == nil ? model.zoomRoot?.size : layout.total
+        return StatusLine(model: model, node: node, size: node?.size ?? whole)
     }
 
     /// Doppelklick: eine Ebene tiefer in Richtung der angeklickten Datei.
