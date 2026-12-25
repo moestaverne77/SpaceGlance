@@ -30,9 +30,11 @@ Für die Anzeige von „Zuletzt gelöscht“ liest SpaceGlance eine kurzlebige K
 
 Ganze Laufwerke oder einzelne Ordner lassen sich einlesen, auch per Drag & Drop. Mehrere Fenster (⌘N) zeigen verschiedene Ordner oder Volumes nebeneinander. Die Leertaste zeigt in Ordnerliste und Spalten eine Vorschau.
 
+![Spaltenansicht, in jeder Spalte das Größte oben](docs/spalten.png)
+
 ### Aufräumen
 
-![Aufräumen-Fenster mit Schnappschüssen und Caches](docs/aufraeumen.png)
+![Aufräumen-Fenster mit Xcode-Zwischendaten und Caches](docs/aufraeumen.png)
 
 Das Fenster *Aufräumen* (⇧⌘A) sammelt typische Platzfresser. Nichts ist vorausgewählt.
 

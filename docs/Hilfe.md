@@ -20,6 +20,8 @@ Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drüc
 - Leertaste in Ordnerliste und Spalten: Vorschau.
 - Klick auf eine Dateiart rechts zeigt nur ihre Dateien, vergrößert auf die ganze Fläche. Bei Paketen wie der Fotomediathek erscheinen die einzelnen Dateien darin. Ein zweiter Klick oder Esc zeigt wieder alles.
 
+![Spaltenansicht](spalten.png)
+
 ## Löschen und aufräumen
 - Alles geht in den Papierkorb. Der Platz wird erst beim Leeren frei.
 - Bei Dateien des Administrators fragt der Finder nach deinem Passwort.

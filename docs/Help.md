@@ -20,6 +20,8 @@ Choose a drive or folder, drag a folder into the window, or press âŒ˜O. Press âŒ
 - Press Space in the folder list or in columns for a preview.
 - Click a file type on the right to see only its files, enlarged to fill the view. For packages such as the Photos library, the individual files inside appear. Click again or press Esc to show everything.
 
+![Column view](spalten.png)
+
 ## Deleting and cleaning up
 - Everything goes to the Trash. Space is freed only when you empty it.
 - For files owned by the administrator, the Finder asks for your password.
