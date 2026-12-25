@@ -44,23 +44,26 @@ struct TreemapLayout {
             frames[tile.node.id] = tile.rect
             let small = min(tile.rect.width, tile.rect.height) < Self.minSide
             if tile.node.isDirectory && !small && tile.node.size > 0 && (!tile.node.isPackage || opens(tile.node)) {
-                stack.append(contentsOf: Self.squarify(tile.node.children, size: tile.node.size, in: tile.rect))
+                let (parts, rest) = Self.squarify(tile.node.children, size: tile.node.size, in: tile.rect)
+                stack.append(contentsOf: parts)
+                // Was für einzelne Kacheln zu klein war, steht als Rest für den Ordner. Sonst blieben hier Löcher.
+                if rest.width > 0.5 && rest.height > 0.5 { tiles.append(Tile(node: tile.node, rect: rest)) }
             } else {
                 tiles.append(tile)
             }
         }
     }
 
-    /// Nur die Dateien einer Art, ohne Ordner dazwischen. Sie füllen zusammen die ganze Fläche.
-    /// Pakete dieser Art zeigen ihre einzelnen Dateien.
-    static func make(root: FileNode, kind: String, in bounds: CGRect) -> TreemapLayout {
+    /// Nur die Dateien bestimmter Arten, ohne Ordner dazwischen. Sie füllen zusammen die ganze Fläche.
+    /// Pakete dieser Arten zeigen ihre einzelnen Dateien.
+    static func make(root: FileNode, in bounds: CGRect, matching: (String) -> Bool) -> TreemapLayout {
         var layout = TreemapLayout()
         var matches: [FileNode] = []
         var stack = [root]
         while let node = stack.popLast() {
             if node.isDirectory && !node.isPackage {
                 stack.append(contentsOf: node.children)
-            } else if node.size > 0 && node.kindKey == kind {
+            } else if node.size > 0 && matching(node.kindKey) {
                 matches.append(node)
                 layout.total += node.size
             }
@@ -69,13 +72,14 @@ struct TreemapLayout {
         let smallest = Double(layout.total) * 9 / max(1, Double(bounds.width * bounds.height))
         let visible = matches.filter { Double($0.size) >= smallest }.sorted { $0.size > $1.size }
         guard !visible.isEmpty else { return layout }
-        layout.groups = squarify(visible, size: visible.reduce(0) { $0 + $1.size }, in: bounds)
+        layout.groups = squarify(visible, size: visible.reduce(0) { $0 + $1.size }, in: bounds).tiles
         layout.fill(layout.groups) { _ in true }
         return layout
     }
 
     /// "Squarified Treemap" nach Bruls, Huizing und van Wijk. `nodes` ist absteigend nach Größe sortiert.
-    private static func squarify(_ nodes: [FileNode], size: Int64, in rect: CGRect) -> [Tile] {
+    /// `rest` ist die Fläche der Einträge, die zu klein zum Zeichnen sind.
+    private static func squarify(_ nodes: [FileNode], size: Int64, in rect: CGRect) -> (tiles: [Tile], rest: CGRect) {
         let scale = Double(rect.width * rect.height) / Double(size)
         var free = rect
         var result: [Tile] = []
@@ -121,6 +125,6 @@ struct TreemapLayout {
             }
             start = end
         }
-        return result
+        return (result, free)
     }
 }

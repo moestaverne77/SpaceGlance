@@ -79,3 +79,4 @@ SELECT ZDIRECTORY, ZFILENAME FROM ZASSET WHERE ZTRASHEDSTATE = 1
 database/Photos.sqlite
 /System
 Users
+/andere

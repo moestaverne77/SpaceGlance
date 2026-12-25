@@ -323,6 +323,24 @@ final class AppModel {
 
     // MARK: Dateiarten
 
+    /// Diese Arten stehen einzeln im Speicherbalken, alle übrigen gemeinsam unter "Andere Dateien".
+    var mainKinds: ArraySlice<FileKind> { kinds.prefix(5) }
+    /// Steht in `highlightedKind` für "Andere Dateien". Eine Dateiendung kann keinen Schrägstrich enthalten.
+    static let otherKinds = "/andere"
+
+    /// Welche Dateiarten die Kachelansicht zeigt, nil für alle.
+    var kindFilter: ((String) -> Bool)? {
+        guard let highlightedKind else { return nil }
+        guard highlightedKind == Self.otherKinds else { return { $0 == highlightedKind } }
+        let main = Set(mainKinds.map(\.id))
+        return { !main.contains($0) }
+    }
+
+    var filterLabel: String? {
+        if highlightedKind == Self.otherKinds { return String(localized: "Andere Dateien") }
+        return kinds.first { $0.id == highlightedKind }?.label
+    }
+
     /// Wählt eine Dateiart oder hebt die Wahl wieder auf.
     func toggleKind(_ id: String) { highlightedKind = highlightedKind == id ? nil : id }
 
@@ -341,7 +359,7 @@ final class AppModel {
                      color: index < Self.palette.count ? Self.palette[index] : .gray)
         }
         // Wurde die letzte Datei der gewählten Art gelöscht, wieder alles zeigen.
-        if let highlightedKind, kindTotals[highlightedKind]?.count ?? 0 <= 0 { self.highlightedKind = nil }
+        if let highlightedKind, highlightedKind != Self.otherKinds, kindTotals[highlightedKind]?.count ?? 0 <= 0 { self.highlightedKind = nil }
         kindColors = Dictionary(uniqueKeysWithValues: kinds.map { ($0.id, $0.color) })
         revision += 1
     }

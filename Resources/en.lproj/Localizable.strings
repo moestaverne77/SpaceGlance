@@ -213,3 +213,4 @@
 "Nichts ist vorausgewählt, und von jeder Gruppe bleibt mindestens eine Datei erhalten. Die anderen kommen in den Papierkorb." = "Nothing is preselected, and at least one file of each group is kept. The others go to the Trash.";
 "Bei Ordnern, die mit iCloud oder anderen Diensten abgeglichen werden, verschwindet eine gelöschte Datei auch auf deinen anderen Geräten." = "In folders synced with iCloud or other services, a deleted file also disappears from your other devices.";
 "Doppelte Fotos in der Mediathek findet die Fotos-App selbst im Album „Duplikate“." = "The Photos app finds duplicate photos in your library itself, in the Duplicates album.";
+"Graue Flächen am Rand eines Ordners stehen für Dateien, die für eigene Kacheln zu klein sind." = "Gray areas at the edge of a folder stand for files too small to get their own tile.";

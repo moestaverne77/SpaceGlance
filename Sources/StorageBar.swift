@@ -39,18 +39,17 @@ struct StorageBar: View {
         var kind: String?
     }
 
-    private static let shownKinds = 5
-
     private var segments: [Segment] {
         guard model.root != nil else {
             return [Segment(id: "used", label: String(localized: "Belegt"), size: volume.used, color: .gray)]
         }
-        var result = model.kinds.prefix(Self.shownKinds).map {
+        var result = model.mainKinds.map {
             Segment(id: "kind." + $0.id, label: $0.shortLabel, size: $0.size, color: $0.color, kind: $0.id)
         }
-        let others = model.kinds.dropFirst(Self.shownKinds).reduce(0) { $0 + $1.size }
+        let others = model.kinds.dropFirst(model.mainKinds.count).reduce(0) { $0 + $1.size }
         let missing = volume.used - model.kinds.reduce(0) { $0 + $1.size }
-        result.append(Segment(id: "others", label: String(localized: "Andere Dateien"), size: others, color: .gray))
+        result.append(Segment(id: "others", label: String(localized: "Andere Dateien"), size: others, color: .gray,
+                              kind: AppModel.otherKinds))
         result.append(Segment(id: "missing", label: String(localized: "Nicht eingelesen"), size: missing,
                               color: .gray.opacity(0.5)))
         return result.filter { $0.size > 0 }

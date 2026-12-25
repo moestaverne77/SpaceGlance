@@ -14,6 +14,7 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: 1, title: String(localized: "Ansehen"), symbol: "square.grid.3x3.square", paragraphs: [
             String(localized: "Jede Kachel ist eine Datei oder ein Paket. Die Fläche entspricht dem belegten Platz, die Farbe der Dateiart."),
+            String(localized: "Graue Flächen am Rand eines Ordners stehen für Dateien, die für eigene Kacheln zu klein sind."),
             String(localized: "Ein Klick wählt aus, ein Doppelklick vergrößert den Ordner. Mit ⌘↑ gehst du eine Ebene höher."),
             String(localized: "Der Balken unten links zeigt, wie voll das Volume ist. Löschbarer Speicher zählt dabei als verfügbar, wie in den Systemeinstellungen."),
             String(localized: "In der Ordnerliste zeigt die Leertaste eine Vorschau."),

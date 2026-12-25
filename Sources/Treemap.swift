@@ -73,8 +73,8 @@ struct TreemapView: View {
             overview = TreemapLayout.make(root: root, in: bounds, openedPackages: model.openedPackages)
         }
         let old = layout
-        if let kind = key.kind {
-            layout = TreemapLayout.make(root: root, kind: kind, in: bounds)
+        if let matching = model.kindFilter {
+            layout = TreemapLayout.make(root: root, in: bounds, matching: matching)
         } else {
             layout = overview
         }
@@ -130,11 +130,11 @@ struct TreemapView: View {
     }
 
     private var statusLine: some View {
-        let kind = model.kinds.first { $0.id == model.highlightedKind }
+        let kind = model.filterLabel
         let node = hovered ?? model.selection
         return HStack {
             if let kind, node == nil {
-                Text("Nur \(kind.label)").lineLimit(1)
+                Text("Nur \(kind)").lineLimit(1)
             } else {
                 Text((node ?? model.zoomRoot)?.url.path ?? "").lineLimit(1).truncationMode(.middle)
             }

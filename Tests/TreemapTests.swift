@@ -24,7 +24,7 @@ func treemapTests() -> Int {
     var failed = 0
     func expect(_ ok: Bool, line: Int = #line) { if !ok { failed += 1; print("Treemap, Zeile \(line)") } }
 
-    let images = TreemapLayout.make(root: root, kind: "dmg", in: bounds)
+    let images = TreemapLayout.make(root: root, in: bounds) { $0 == "dmg" }
     expect(images.groups.map(\.node.name) == ["a.dmg", "b.DMG"])
     expect(images.tiles.count == 2)      // der Inhalt des Pakets zählt nicht dazu
     expect(images.total == 400)
@@ -33,19 +33,28 @@ func treemapTests() -> Int {
     expect(abs(rect.width * rect.height - 15_000) < 1)
 
     func names(_ kind: String) -> [String] {
-        TreemapLayout.make(root: root, kind: kind, in: bounds).tiles.map(\.node.name)
+        TreemapLayout.make(root: root, in: bounds) { $0 == kind }.tiles.map(\.node.name)
     }
     expect(names("") == ["ohne"])
     expect(names("xyz").isEmpty)
 
     // Pakete bewegen sich als Ganzes und zeigen ihre einzelnen Dateien.
-    let apps = TreemapLayout.make(root: root, kind: "app", in: bounds)
+    let apps = TreemapLayout.make(root: root, in: bounds) { $0 == "app" }
     expect(apps.groups.map(\.node.name) == ["Spiel.app"])
     expect(Set(apps.tiles.map(\.node.name)) == ["innen.dmg", "daten"])
     expect(apps.frames[app.id] == bounds)
 
     let all = TreemapLayout.make(root: root, in: bounds, openedPackages: [])
     expect(all.tiles.contains { $0.node === app } && !all.tiles.contains { $0.node.name == "innen.dmg" })
+
+    // Zu kleine Dateien hinterlassen kein Loch, ihre Fläche gehört dem Ordner.
+    let crowded = FileNode(name: "Voll", isDirectory: true)
+    _ = add("groß", 100_000, to: crowded)
+    for index in 0..<100_000 { _ = add("\(index)", 1, to: crowded) }
+    crowded.size = 200_000
+    let full = TreemapLayout.make(root: crowded, in: bounds, openedPackages: [])
+    expect(abs(full.tiles.reduce(0) { $0 + $1.rect.width * $1.rect.height } - 20_000) < 1)
+    expect(full.tiles.contains { $0.node === crowded } && full.frames[crowded.id] == bounds)
 
     let uuid = "0A1B2C3D-1111-2222-3333-ABCDEF012345"
     expect(PhotoLibrary.uuid(path: ["originals", "0", uuid + ".heic"]) == uuid)

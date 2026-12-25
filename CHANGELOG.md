@@ -3,9 +3,13 @@
 ## 1.3.0
 ### Deutsch
 - Dubletten finden: Dateien mit genau gleichem Inhalt, auch wenn sie anders heißen
+- „Andere Dateien“ im Speicherbalken lässt sich auswählen
+- Keine Lücken mehr in der Kachelansicht
 
 ### English
 - Find duplicates: files with exactly the same content, even if their names differ
+- “Other files” in the storage bar can be selected
+- No more gaps in the treemap
 
 ## 1.2.0
 ### Deutsch
