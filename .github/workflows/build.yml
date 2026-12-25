@@ -1,8 +1,8 @@
 name: Build
 
 # Prüft auf einem macOS-Server von GitHub, ob sich die App bauen lässt (ohne Signatur).
+# Läuft nur, wenn man ihn von Hand startet. Gebaut wird sonst lokal.
 on:
-  push:
   workflow_dispatch:
 
 permissions:
