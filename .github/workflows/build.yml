@@ -21,5 +21,7 @@ jobs:
           NO_OPEN=1 ./build.sh
       - name: Tests
         run: |
-          swiftc -parse-as-library Sources/Leftovers.swift Sources/Cleanup.swift Tests/*.swift -o /tmp/tests
+          python3 Tests/strings.py
+          plutil -lint Resources/*.lproj/*.strings
+          swiftc -parse-as-library Sources/Leftovers.swift Sources/Cleanup.swift Sources/Installer.swift Tests/*.swift -o /tmp/tests
           /tmp/tests

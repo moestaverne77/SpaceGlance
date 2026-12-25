@@ -8,21 +8,21 @@ enum Cleanup {
 
         var title: String {
             switch self {
-            case .installers: "Installationsdateien"
-            case .xcode: "Xcode-Zwischendaten"
-            case .caches: "Caches"
-            case .logs: "Protokolle"
-            case .backups: "iPhone- und iPad-Backups"
+            case .installers: String(localized: "Installationsdateien")
+            case .xcode: String(localized: "Xcode-Zwischendaten")
+            case .caches: String(localized: "Caches")
+            case .logs: String(localized: "Protokolle")
+            case .backups: String(localized: "iPhone- und iPad-Backups")
             }
         }
 
         var hint: String {
             switch self {
-            case .installers: "Meist nach der Installation nicht mehr nötig."
-            case .xcode: "Xcode erzeugt diese Daten bei Bedarf neu."
-            case .caches: "Apps legen sie neu an. Beende die betreffende App vorher."
-            case .logs: "Nur zur Fehlersuche nötig."
-            case .backups: "Vorsicht: Ein gelöschtes Backup lässt sich nicht neu erzeugen."
+            case .installers: String(localized: "Meist nach der Installation nicht mehr nötig.")
+            case .xcode: String(localized: "Xcode erzeugt diese Daten bei Bedarf neu.")
+            case .caches: String(localized: "Apps legen sie neu an. Beende die betreffende App vorher.")
+            case .logs: String(localized: "Nur zur Fehlersuche nötig.")
+            case .backups: String(localized: "Vorsicht: Ein gelöschtes Backup lässt sich nicht neu erzeugen.")
             }
         }
     }

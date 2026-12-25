@@ -1,5 +1,7 @@
 # SpaceGlance
 
+*See at a glance what is filling up your Mac: treemap, folder list, file types, clean-up and app removal. German and English. [Download](https://github.com/moestaverne77/SpaceGlance/releases/latest) · [Manual](docs/Help.md)*
+
 Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansicht, Ordnerliste und Übersicht nach Dateiarten.
 
 ![Kachelansicht, Ordnerliste und Dateiarten](docs/uebersicht.png)
@@ -18,13 +20,16 @@ Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugrif
 | --- | --- |
 | ![Zugehörige Dateien beim Löschen einer App](docs/app-entfernen.png) | ![Fortschritt beim Einlesen](docs/einlesen.png) |
 
+**[Anleitung](docs/Hilfe.md)** · **[Versionsverlauf](CHANGELOG.md)**
+
 ## Funktionen
 
 - Laufwerk oder Ordner einlesen (auch per Drag & Drop)
 - Kachelansicht (Squarified Treemap), Doppelklick vergrößert
 - Ordnerliste nach Größe, mit der Kachelansicht verknüpft
 - Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Geräte-Backups und Papierkorb
-- Updatesuche (abschaltbar)
+- Updates direkt in der App installieren (Suche abschaltbar)
+- Deutsch und Englisch, nach Systemsprache oder in den Einstellungen gewählt
 - Beim Löschen einer App: zugehörige Dateien anzeigen und mit entfernen
 - Pakete (Apps, Fotomediathek …) als ein Objekt, Inhalt auf Wunsch und vor dem Löschen geschützt
 - Dateiarten mit Farben und Hervorhebung

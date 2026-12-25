@@ -36,11 +36,11 @@ struct ContentView: View {
             return true
         }
         .quickLookPreview($model.previewURL)
-        .updateAlert(enabled: !model.isScanning && !model.showCleanup && model.appToRemove == nil)
+        .updateNotice()
         .task { await UpdateChecker.shared.autoCheckIfNeeded() }
         .sheet(isPresented: $model.showCleanup) { CleanupView(model: model) }
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
-        .confirmationDialog("„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?",
+        .confirmationDialog(String(localized: "„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?"),
                             isPresented: Binding(get: { model.trashCandidate != nil },
                                                  set: { if !$0 { model.trashCandidate = nil } }),
                             presenting: model.trashCandidate) { node in
@@ -59,8 +59,10 @@ struct ContentView: View {
 
     private var subtitle: String {
         guard let node = model.zoomRoot else { return "" }
-        var text = "\(node.size.byteText) · \(node.fileCount.formatted()) Dateien"
-        if node === model.root, let used = model.volumeUsed { text += " · laut macOS belegt: \(used.byteText)" }
+        var text = String(localized: "\(node.size.byteText) · \(node.fileCount.formatted()) Dateien")
+        if node === model.root, let used = model.volumeUsed {
+            text += " · " + String(localized: "laut macOS belegt: \(used.byteText)")
+        }
         return text
     }
 
@@ -289,7 +291,8 @@ struct NodeMenu: View {
             Button("In Kachelansicht vergrößern") { model.zoom(to: node) }
         }
         if node.isPackage && node !== model.root {
-            Button(model.showsContents(node) ? "Paketinhalt ausblenden" : "Paketinhalt anzeigen") {
+            Button(model.showsContents(node) ? String(localized: "Paketinhalt ausblenden")
+                                              : String(localized: "Paketinhalt anzeigen")) {
                 model.togglePackage(node)
             }
             if node.url.pathExtension.lowercased() == "photoslibrary" {
@@ -297,7 +300,8 @@ struct NodeMenu: View {
             }
         }
         if node.url.pathExtension.lowercased() != "photoslibrary" {
-            Button(node.isDirectory && !node.isPackage ? "Im Finder öffnen" : "Öffnen") { model.open(node) }
+            Button(node.isDirectory && !node.isPackage ? String(localized: "Im Finder öffnen")
+                                                       : String(localized: "Öffnen")) { model.open(node) }
         }
         Button("Übersicht") { model.previewURL = node.url }
         Button("Im Finder zeigen") { model.reveal(node) }

@@ -1,0 +1,21 @@
+# Versionsverlauf / Changelog
+
+## 1.1.0
+### Deutsch
+- Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Backups und Papierkorb
+- Updates lassen sich direkt in der App installieren
+- Englische Oberfläche, nach Systemsprache oder in den Einstellungen
+- Neue Hilfe mit Themen
+
+### English
+- Clean Up: installer files, Xcode data, caches, logs, backups and Trash
+- Updates can be installed right inside the app
+- English interface, following the system language or chosen in Settings
+- New help with topics
+
+## 1.0.0
+### Deutsch
+- Erste Version
+
+### English
+- First release

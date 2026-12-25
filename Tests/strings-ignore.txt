@@ -1,0 +1,61 @@
+ and certificate 1[field.1.2.840.113635.100.6.2.6] exists
+ and certificate leaf[field.1.2.840.113635.100.6.1.13] exists
+ and certificate leaf[subject.OU] = \"%@\"
+### Deutsch
+### English
+(POSIX file \"%@\" as alias)
+.Trash
+/AppTranslocation/
+/Applications
+/Library
+/System/
+/System/Volumes
+Accept
+AppleLanguages
+Application Scripts
+Application Support
+Application Support/CrashReporter
+Application Support/MobileSync/Backup
+Applications
+CFBundleShortVersionString
+Caches
+Containers
+Contents/Info.plist
+Cookies
+Desktop
+Deutsch
+Developer/CoreSimulator/Caches
+Developer/Xcode/DerivedData
+Developer/Xcode/iOS DeviceSupport
+Downloads
+English
+Group Containers
+HTTPStorages
+LaunchAgents
+LaunchDaemons
+Library
+Logs
+Logs/DiagnosticReports
+Preferences
+Preferences/ByHost
+PrivilegedHelperTools
+Saved Application State
+SpaceGlance
+SpaceGlance.app
+SpaceGlance/%@
+User-Agent
+WebKit
+anchor apple generic and identifier \"%@\"
+application/vnd.github+json
+checkUpdates
+com.apple.InstallAssistant
+com.apple.Safari
+https://api.github.com/repos/%@/releases/latest
+lastUpdateCheck
+moestaverne77/SpaceGlance
+skippedVersion
+tell application \"Finder\" to delete {%@}
+tell application \"Finder\" to empty trash
+vV
+while /bin/kill -0 \"$0\" 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open \"$1\"
+x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles

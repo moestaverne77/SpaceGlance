@@ -1,0 +1,71 @@
+import SwiftUI
+
+struct HelpTopic: Identifiable {
+    let id: Int
+    let title: String
+    let symbol: String
+    let paragraphs: [String]
+
+    static let all: [HelpTopic] = [
+        HelpTopic(id: 0, title: String(localized: "Erste Schritte"), symbol: "play.circle", paragraphs: [
+            String(localized: "Wähle auf der Startseite ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen oder ⌘O drücken."),
+            String(localized: "Beim Einlesen eines ganzen Laufwerks zeigt ein Balken, wie weit SpaceGlance ungefähr ist."),
+            String(localized: "Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner.")
+        ]),
+        HelpTopic(id: 1, title: String(localized: "Ansehen"), symbol: "square.grid.3x3.square", paragraphs: [
+            String(localized: "Jede Kachel ist eine Datei oder ein Paket. Die Fläche entspricht dem belegten Platz, die Farbe der Dateiart."),
+            String(localized: "Ein Klick wählt aus, ein Doppelklick vergrößert den Ordner. Mit ⌘↑ gehst du eine Ebene höher."),
+            String(localized: "In der Ordnerliste zeigt die Leertaste eine Vorschau."),
+            String(localized: "Klicke rechts auf eine Dateiart, um sie hervorzuheben. Die Esc-Taste hebt das wieder auf.")
+        ]),
+        HelpTopic(id: 2, title: String(localized: "Löschen"), symbol: "trash", paragraphs: [
+            String(localized: "Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst."),
+            String(localized: "Gehören Dateien dem Administrator, übernimmt der Finder und fragt nach deinem Passwort. SpaceGlance sieht es nie.")
+        ]),
+        HelpTopic(id: 3, title: String(localized: "Aufräumen"), symbol: "sparkles", paragraphs: [
+            String(localized: "Das Fenster „Aufräumen“ (⇧⌘A) zeigt Installationsdateien, Xcode-Zwischendaten, Caches, Protokolle und Geräte-Backups. Nichts ist vorausgewählt."),
+            String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen.")
+        ]),
+        HelpTopic(id: 4, title: String(localized: "Apps entfernen"), symbol: "app.badge.checkmark", paragraphs: [
+            String(localized: "Legst du eine App in den Papierkorb, zeigt SpaceGlance ihre zugehörigen Dateien zum Abhaken."),
+            String(localized: "Vorausgewählt ist nur, was eindeutig zur App gehört. Treffer mit gleichem Namen oder vom selben Hersteller prüfe bitte selbst.")
+        ]),
+        HelpTopic(id: 5, title: String(localized: "Pakete"), symbol: "shippingbox", paragraphs: [
+            String(localized: "Apps, die Fotomediathek und virtuelle Maschinen erscheinen als ein Objekt."),
+            String(localized: "Über „Paketinhalt anzeigen“ im Kontextmenü kannst du hineinschauen. Gelöscht wird darin nichts.")
+        ]),
+        HelpTopic(id: 6, title: String(localized: "Berechtigungen"), symbol: "lock", paragraphs: [
+            String(localized: "Aktiviere SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, damit alle Ordner mitgezählt werden."),
+            String(localized: "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf.")
+        ]),
+        HelpTopic(id: 7, title: String(localized: "Updates und Sprache"), symbol: "gearshape", paragraphs: [
+            String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird."),
+            String(localized: "Eine neue Version installiert SpaceGlance erst nach deiner Bestätigung und nur, wenn Signatur und Notarisierung stimmen.")
+        ])
+    ]
+}
+
+struct HelpView: View {
+    @State private var selection: Int? = 0
+
+    var body: some View {
+        NavigationSplitView {
+            List(HelpTopic.all, selection: $selection) { topic in
+                Label(topic.title, systemImage: topic.symbol).tag(topic.id)
+            }
+            .navigationSplitViewColumnWidth(200)
+        } detail: {
+            let topic = HelpTopic.all[selection ?? 0]
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(topic.title).font(.title2.bold())
+                    ForEach(topic.paragraphs, id: \.self) { Text($0) }
+                }
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(24)
+            }
+        }
+        .frame(width: 680, height: 440)
+    }
+}

@@ -95,7 +95,7 @@ struct CleanupView: View {
                         Text(category.hint).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button(urls.isSubset(of: chosen) ? "Keine" : "Alle") {
+                    Button(urls.isSubset(of: chosen) ? String(localized: "Keine") : String(localized: "Alle")) {
                         if urls.isSubset(of: chosen) { chosen.subtract(urls) } else { chosen.formUnion(urls) }
                     }
                     .buttonStyle(.link)

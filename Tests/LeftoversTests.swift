@@ -49,6 +49,19 @@ struct LeftoversTests {
 
         failed += cleanupTests()
 
+        expect(Installer.isNewer("1.10.0", than: "1.9.3"))
+        expect(!Installer.isNewer("v1.1", than: "1.1.0"))
+        let body = "### Deutsch\r\n- Neu\r\n\r\n### English\r\n- New"
+        expect(Installer.notes(body, language: "de") == "- Neu")
+        expect(Installer.notes(body, language: "en") == "- New")
+        expect(Installer.notes("nur Text", language: "de") == "nur Text")
+        // Eine fremde App darf die Prüfung nie bestehen, auch eine von Apple signierte nicht.
+        do {
+            try Installer.verifySignature(of: URL(fileURLWithPath: "/System/Applications/Calculator.app"),
+                                          identifier: "com.apple.calculator", team: "64L64HAPWZ")
+            expect(false)
+        } catch {}
+
         if failed > 0 { exit(1) }
         print("Alle Tests bestanden.")
     }

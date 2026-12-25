@@ -16,6 +16,9 @@ struct SpaceGlanceApp: App {
 
         Window("SpaceGlance Hilfe", id: "help") { HelpView() }
             .windowResizability(.contentSize)
+
+        Window("Software-Update", id: "update") { UpdateView() }
+            .windowResizability(.contentSize)
     }
 }
 
@@ -27,7 +30,13 @@ struct AppCommands: Commands {
         SidebarCommands()
 
         CommandGroup(after: .appInfo) {
-            Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(manual: true) } }
+            Button("Nach Updates suchen …") {
+                openWindow(id: "main")
+                Task {
+                    await UpdateChecker.shared.check(manual: true)
+                    if UpdateChecker.shared.available != nil { openWindow(id: "update") }
+                }
+            }
         }
 
         CommandGroup(replacing: .newItem) {
@@ -70,32 +79,5 @@ struct AppCommands: Commands {
             Button("SpaceGlance Hilfe") { openWindow(id: "help") }
                 .keyboardShortcut("?")
         }
-    }
-}
-
-struct HelpView: View {
-    var body: some View {
-        Form {
-            Section("Einlesen") {
-                Text("Öffne ein Laufwerk oder einen Ordner. Jede Kachel ist eine Datei, ihre Fläche entspricht dem belegten Platz.")
-            }
-            Section("Ansehen") {
-                Text("Ein Klick wählt eine Datei aus, die Leertaste zeigt in der Ordnerliste eine Vorschau, ein Doppelklick vergrößert den Ordner. Klicke rechts auf eine Dateiart, um sie hervorzuheben; die Esc-Taste hebt das wieder auf.")
-            }
-            Section("Aufräumen-Fenster") {
-                Text("Zeigt Installationsdateien, Xcode-Zwischendaten, Caches, Protokolle und Geräte-Backups zum Abhaken sowie den Papierkorb.")
-            }
-            Section("Pakete") {
-                Text("Apps, die Fotomediathek und virtuelle Maschinen erscheinen als ein Objekt. Über „Paketinhalt anzeigen“ im Kontextmenü kannst du hineinschauen; gelöscht wird darin nichts.")
-            }
-            Section("Aufräumen") {
-                Text("Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst.")
-            }
-            Section("Festplattenvollzugriff") {
-                Text("Aktiviere SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, damit alle Ordner mitgezählt werden.")
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 460, height: 540)
     }
 }

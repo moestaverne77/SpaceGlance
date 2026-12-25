@@ -40,7 +40,7 @@ enum Leftovers {
         return entry.lowercased().hasPrefix(teamID.lowercased() + ".")
     }
 
-    private static func teamID(of app: URL) -> String? {
+    static func teamID(of app: URL) -> String? {
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code else { return nil }
         var info: CFDictionary?

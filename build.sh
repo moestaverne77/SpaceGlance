@@ -17,6 +17,7 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -target "$(uname -m)-apple-macos$MIN_MACOS" -parse-as-library Sources/*.swift -o "$APP/Contents/MacOS/SpaceGlance"
 iconutil -c icns Icon/Icon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 cp Info.plist "$APP/Contents/Info.plist"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $MIN_MACOS" "$APP/Contents/Info.plist"
 
 if [ "$IDENTITY" = "-" ]; then

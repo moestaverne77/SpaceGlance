@@ -1,0 +1,27 @@
+# SpaceGlance – Manual
+
+[Deutsch](Hilfe.md)
+
+## Installation
+1. [Download the latest version](https://github.com/moestaverne77/SpaceGlance/releases/latest) and unzip it.
+2. Drag `SpaceGlance.app` into your *Applications* folder and open it.
+3. Turn on SpaceGlance in *System Settings › Privacy & Security › Full Disk Access*.
+
+## Scanning
+Choose a drive or folder, drag a folder into the window, or press ⌘O. The total is often lower than what macOS reports as used, for example because of snapshots and protected folders.
+
+## Exploring
+- Each tile is a file or a package; its area shows the space used.
+- Click to select, double-click to zoom in, ⌘↑ to go up one level.
+- Press Space in the folder list for a preview.
+- Click a file type on the right to highlight it, press Esc to clear.
+
+## Deleting and cleaning up
+- Everything goes to the Trash. Space is freed only when you empty it.
+- For files owned by the administrator, the Finder asks for your password.
+- **Apps:** related files are listed. Check unselected matches yourself.
+- **Clean Up (⇧⌘A):** typical space hogs, nothing is preselected. Emptying the Trash is permanent.
+- **Packages** (apps, Photos library, virtual machines) are one item. Nothing inside them can be deleted.
+
+## Updates and language
+In Settings (⌘,) you choose the language and update checks. A new version is installed only after you confirm.

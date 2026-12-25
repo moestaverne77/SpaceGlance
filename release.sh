@@ -43,13 +43,17 @@ echo "Fertig: $(pwd)/$ZIP"
 #   PUBLISH=1 ./release.sh
 if [ "${PUBLISH:-0}" = 1 ]; then
   TAG="v$VERSION"
+  # "Was ist neu" im Update-Fenster: der Abschnitt dieser Version aus CHANGELOG.md
+  NOTES=$(awk -v v="## $VERSION" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md)
+  : "${NOTES:?Kein Abschnitt für Version $VERSION in CHANGELOG.md}"
   if gh release view "$TAG" >/dev/null 2>&1; then
     echo "Release $TAG existiert schon – ersetze die Dateien …"
     gh release upload "$TAG" "$ZIP" "$ZIP.sha256" --clobber
+    gh release edit "$TAG" --notes "$NOTES"
   else
     echo "Veröffentliche $TAG auf GitHub …"
     gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
       --title "SpaceGlance $VERSION" \
-      --notes "Signierte und notarisierte Version von SpaceGlance $VERSION."
+      --notes "$NOTES"
   fi
 fi

@@ -33,23 +33,40 @@ final class UpdateChecker: ObservableObject {
 
     var title: String {
         switch pending {
-        case .available(let i): return "Version \(i.version) ist verfügbar"
-        case .upToDate: return "SpaceGlance ist aktuell"
-        case .failed: return "Updatesuche nicht möglich"
+        case .available(let i): return String(localized: "Version \(i.version) ist verfügbar")
+        case .upToDate: return String(localized: "SpaceGlance ist aktuell")
+        case .failed: return String(localized: "Updatesuche nicht möglich")
         case nil: return ""
         }
     }
 
     var message: String {
         switch pending {
-        case .available(let i):
-            var t = "Du hast Version \(i.current). Möchtest du die neue Version herunterladen?"
-            let notes = i.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !notes.isEmpty { t += "\n\n" + String(notes.prefix(300)) }
-            return t
-        case .upToDate(let c): return "Du hast die neueste Version (\(c))."
+        case .upToDate(let c): return String(localized: "Du hast die neueste Version (\(c)).")
         case .failed(let m): return m
-        case nil: return ""
+        default: return ""
+        }
+    }
+
+    var available: UpdateInfo? { if case .available(let info) = pending { info } else { nil } }
+
+    enum Stage: Equatable {
+        case idle, installing
+        case failed(String)
+    }
+    @Published var stage = Stage.idle
+
+    func install(_ info: UpdateInfo) {
+        let app = Bundle.main.bundleURL
+        stage = .installing
+        Task {
+            do {
+                try await Task.detached { try await Installer.install(zip: info.url, version: info.version, over: app) }.value
+                Installer.relaunch(app)
+                NSApp.terminate(nil)
+            } catch {
+                stage = .failed(error.localizedDescription)
+            }
         }
     }
 
@@ -70,10 +87,10 @@ final class UpdateChecker: ObservableObject {
         let outcome = await Self.fetch(current: currentVersion)
         switch outcome {
         case .available(let info):
-            lastMessage = "Neue Version \(info.version) verfügbar."
+            lastMessage = String(localized: "Neue Version \(info.version) verfügbar.")
             if manual || UserDefaults.standard.string(forKey: Pref.skippedVersion) != info.version { pending = outcome }
         case .upToDate(let c):
-            lastMessage = "Du hast die neueste Version (\(c))."
+            lastMessage = String(localized: "Du hast die neueste Version (\(c)).")
             if manual { pending = outcome }
         case .failed(let m):
             lastMessage = m
@@ -94,16 +111,6 @@ final class UpdateChecker: ObservableObject {
         let assets: [Asset]?
     }
 
-    nonisolated static func isNewer(_ a: String, than b: String) -> Bool {
-        func parts(_ v: String) -> [Int] { v.trimmingCharacters(in: CharacterSet(charactersIn: "vV")).split(separator: ".").map { Int($0) ?? 0 } }
-        let x = parts(a), y = parts(b)
-        for i in 0 ..< max(x.count, y.count) {
-            let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0
-            if p != q { return p > q }
-        }
-        return false
-    }
-
     /// Nur https-Adressen von GitHub werden geöffnet.
     nonisolated private static func safe(_ s: String) -> URL? {
         guard let u = URL(string: s), u.scheme == "https", let h = u.host, h == "github.com" || h.hasSuffix(".github.com") else { return nil }
@@ -111,80 +118,115 @@ final class UpdateChecker: ObservableObject {
     }
 
     nonisolated private static func fetch(current: String) async -> UpdateOutcome {
-        guard let api = URL(string: "https://api.github.com/repos/\(repo)/releases/latest") else { return .failed("Interner Fehler.") }
+        guard let api = URL(string: "https://api.github.com/repos/\(repo)/releases/latest") else { return .failed(String(localized: "Interner Fehler.")) }
         var req = URLRequest(url: api)
         req.timeoutInterval = 15
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         req.setValue("SpaceGlance/\(current)", forHTTPHeaderField: "User-Agent")
         do {
             let (data, resp) = try await URLSession.shared.data(for: req)
-            guard let http = resp as? HTTPURLResponse else { return .failed("Keine gültige Antwort von GitHub.") }
-            if http.statusCode == 404 { return .failed("Es wurde noch keine veröffentlichte Version gefunden.") }
-            guard http.statusCode == 200 else { return .failed("GitHub antwortet mit Status \(http.statusCode).") }
+            guard let http = resp as? HTTPURLResponse else { return .failed(String(localized: "Keine gültige Antwort von GitHub.")) }
+            if http.statusCode == 404 { return .failed(String(localized: "Es wurde noch keine veröffentlichte Version gefunden.")) }
+            guard http.statusCode == 200 else { return .failed(String(localized: "GitHub antwortet mit Status \(String(http.statusCode)).")) }
             let rel = try JSONDecoder().decode(Release.self, from: data)
             let latest = rel.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-            guard isNewer(latest, than: current) else { return .upToDate(current: current) }
+            guard Installer.isNewer(latest, than: current) else { return .upToDate(current: current) }
             let zip = rel.assets?.first { $0.name.hasSuffix(".zip") && !$0.name.contains("unsigniert") }
                 .flatMap { safe($0.browser_download_url) }
-            guard let url = zip ?? safe(rel.html_url) else { return .failed("Die Download-Adresse ist ungültig.") }
+            guard let url = zip ?? safe(rel.html_url) else { return .failed(String(localized: "Die Download-Adresse ist ungültig.")) }
             return .available(UpdateInfo(version: latest, current: current, url: url, notes: rel.body ?? ""))
         } catch {
-            return .failed("Keine Verbindung zu GitHub (\(error.localizedDescription)).")
+            return .failed(String(localized: "Keine Verbindung zu GitHub (\(error.localizedDescription))."))
         }
     }
 }
 
-struct SettingsView: View {
-    @AppStorage(Pref.checkUpdates) private var checkUpdates = true
+/// Fenster mit den Neuerungen und der Installation.
+struct UpdateView: View {
     @ObservedObject private var updates = UpdateChecker.shared
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
-        Form {
-            Section("Updates") {
-                Toggle("Beim Start nach Updates suchen", isOn: $checkUpdates)
-                HStack {
-                    Button("Jetzt nach Updates suchen") { Task { await updates.check(manual: true) } }
-                        .disabled(updates.checking)
-                    if updates.checking { ProgressView().controlSize(.small) }
+        VStack(alignment: .leading, spacing: 12) {
+            if let info = updates.available {
+                Text("Version \(info.version) ist verfügbar").font(.title2.bold())
+                Text("Du hast Version \(info.current).").foregroundStyle(.secondary)
+                Text("Was ist neu").font(.headline)
+                ScrollView {
+                    Text(Installer.notes(info.notes, language: Bundle.main.preferredLocalizations.first ?? "en"))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8)
                 }
-                Text(updates.lastMessage ?? "Installiert ist Version \(updates.currentVersion).")
-                    .font(.caption).foregroundStyle(.secondary)
-                Text("Dafür fragt SpaceGlance die öffentliche Release-Seite auf GitHub ab. Dabei sieht GitHub deine IP-Adresse; von deinen Dateien wird nichts übertragen.")
-                    .font(.caption).foregroundStyle(.secondary)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+
+                if case .failed(let reason) = updates.stage {
+                    Label(reason, systemImage: "exclamationmark.triangle")
+                }
+                actions(info)
+            } else {
+                ContentUnavailableView("Kein Update verfügbar", systemImage: "checkmark.circle")
             }
         }
-        .formStyle(.grouped)
-        .frame(width: 460)
-        .fixedSize(horizontal: false, vertical: true)
-        // Das Ergebnis der manuellen Suche auch hier zeigen.
-        .updateAlert()
+        .padding(20)
+        .frame(width: 520, height: 420)
+    }
+
+    @ViewBuilder private func actions(_ info: UpdateInfo) -> some View {
+        let possible = Installer.canInstall(over: Bundle.main.bundleURL) && info.url.pathExtension == "zip"
+        HStack {
+            if updates.stage == .installing {
+                ProgressView().controlSize(.small)
+                Text("Wird geladen und geprüft …")
+                Spacer()
+            } else {
+                Button("Diese Version überspringen") { updates.skip(info); close() }
+                Spacer()
+                Button("Später", role: .cancel) { close() }
+                    .keyboardShortcut(.cancelAction)
+                if possible {
+                    Button("Installieren und neu starten") { updates.install(info) }
+                        .keyboardShortcut(.defaultAction)
+                } else {
+                    Button("Im Browser herunterladen") { updates.open(info); close() }
+                        .keyboardShortcut(.defaultAction)
+                }
+            }
+        }
+        if case .failed = updates.stage {
+            Button("Stattdessen im Browser herunterladen") { updates.open(info); close() }
+                .buttonStyle(.link)
+        }
+    }
+
+    private func close() {
+        updates.stage = .idle
+        updates.pending = nil
+        dismissWindow(id: "update")
     }
 }
 
-/// Hinweis auf eine neue Version oder das Ergebnis der Suche.
-private struct UpdateAlert: ViewModifier {
+/// Öffnet bei einer neuen Version das Update-Fenster, sonst zeigt es das Ergebnis der Suche.
+private struct UpdateNotice: ViewModifier {
     @ObservedObject private var updates = UpdateChecker.shared
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.controlActiveState) private var activeState
-    let enabled: Bool
 
     func body(content: Content) -> some View {
-        content.alert(updates.title,
-                      isPresented: Binding(get: { enabled && activeState == .key && updates.pending != nil },
-                                           set: { if !$0 && activeState == .key { updates.pending = nil } })) {
-            if case .available(let info) = updates.pending {
-                Button("Herunterladen") { updates.open(info); updates.pending = nil }
-                Button("Diese Version überspringen") { updates.skip(info); updates.pending = nil }
-                Button("Später", role: .cancel) { updates.pending = nil }
-            } else {
-                Button("OK", role: .cancel) { updates.pending = nil }
+        content
+            .onChange(of: updates.available?.version) { _, version in
+                if version != nil { openWindow(id: "update") }
             }
-        } message: {
-            Text(updates.message)
-        }
+            .alert(updates.title,
+                   isPresented: Binding(get: { activeState == .key && updates.pending != nil && updates.available == nil },
+                                        set: { if !$0 && activeState == .key { updates.pending = nil } })) {
+                Button("OK", role: .cancel) { updates.pending = nil }
+            } message: {
+                Text(updates.message)
+            }
     }
 }
 
 extension View {
-    /// `enabled` hält den Hinweis zurück, solange die App beschäftigt ist.
-    func updateAlert(enabled: Bool = true) -> some View { modifier(UpdateAlert(enabled: enabled)) }
+    func updateNotice() -> some View { modifier(UpdateNotice()) }
 }

@@ -25,7 +25,7 @@ struct RemoveAppView: View {
                 .foregroundStyle(.secondary)
 
             List {
-                row(isOn: $removeApp, path: node.url.path, size: node.size, note: "App")
+                row(isOn: $removeApp, path: node.url.path, size: node.size, note: String(localized: "App"))
                 ForEach(items ?? []) { item in
                     row(isOn: Binding(get: { chosen.contains(item.url) },
                                       set: { if $0 { chosen.insert(item.url) } else { chosen.remove(item.url) } }),
@@ -69,10 +69,10 @@ struct RemoveAppView: View {
 
     private func note(for match: Leftovers.Match) -> String {
         switch match {
-        case .identifier: "Gehört zur App"
-        case .crashReport: "Absturzbericht"
-        case .name: "Nur gleicher Name – bitte prüfen"
-        case .vendor: "Vom selben Hersteller – wird vielleicht noch von anderen Programmen gebraucht"
+        case .identifier: String(localized: "Gehört zur App")
+        case .crashReport: String(localized: "Absturzbericht")
+        case .name: String(localized: "Nur gleicher Name – bitte prüfen")
+        case .vendor: String(localized: "Vom selben Hersteller – wird vielleicht noch von anderen Programmen gebraucht")
         }
     }
 

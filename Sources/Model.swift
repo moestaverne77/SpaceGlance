@@ -122,7 +122,7 @@ final class AppModel {
     // MARK: Aktionen
 
     func open(_ node: FileNode) {
-        if !NSWorkspace.shared.open(node.url) { errorMessage = "„\(node.name)“ konnte nicht geöffnet werden." }
+        if !NSWorkspace.shared.open(node.url) { errorMessage = String(localized: "„\(node.name)“ konnte nicht geöffnet werden.") }
     }
 
     func reveal(_ node: FileNode) { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
@@ -159,18 +159,18 @@ final class AppModel {
         }
     }
 
-    /// Legt alles in den Papierkorb und gibt zurück, was tatsächlich weg ist.
-    /// Was Administratorrechte braucht, geht gesammelt an den Finder, damit nur einmal bestätigt werden muss.
-    /// Scheitert `required` (die App), bleibt der Rest erhalten.
     /// Endgültig. Der Aufrufer fragt vorher nach.
     func emptyTrash() {
         var failure: NSDictionary?
         NSAppleScript(source: "tell application \"Finder\" to empty trash")?.executeAndReturnError(&failure)
         if let failure, failure[NSAppleScript.errorNumber] as? Int != -128 {
-            errorMessage = failure[NSAppleScript.errorMessage] as? String ?? "Der Papierkorb konnte nicht geleert werden."
+            errorMessage = failure[NSAppleScript.errorMessage] as? String ?? String(localized: "Der Papierkorb konnte nicht geleert werden.")
         }
     }
 
+    /// Legt alles in den Papierkorb und gibt zurück, was tatsächlich weg ist.
+    /// Was Administratorrechte braucht, geht gesammelt an den Finder, damit nur einmal bestätigt werden muss.
+    /// Scheitert `required` (die App), bleibt der Rest erhalten.
     private func trash(_ urls: [URL], required: URL? = nil) -> [URL] {
         var done: [URL] = []
         var needsAdmin: [URL] = []
@@ -256,10 +256,10 @@ final class AppModel {
         case -128:      // im Passwortfenster abgebrochen
             break
         case -1743:     // Steuerung des Finders nicht erlaubt
-            errorMessage = "Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern."
+            errorMessage = String(localized: "Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Automation, den Finder zu steuern.")
         default:
             errorMessage = failure?[NSAppleScript.errorMessage] as? String
-                ?? "Der Finder konnte nicht alles in den Papierkorb legen."
+                ?? String(localized: "Der Finder konnte nicht alles in den Papierkorb legen.")
         }
         return removed
     }
@@ -279,8 +279,10 @@ final class AppModel {
     }
 
     private static func label(for ext: String) -> String {
-        if ext.isEmpty { return "Ohne Endung" }
-        let names = ["photoslibrary": "Fotomediathek", "vmwarevm": "Virtuelle Maschine (VMware)", "bundle": "Programmpaket"]
+        if ext.isEmpty { return String(localized: "Ohne Endung") }
+        let names = ["photoslibrary": String(localized: "Fotomediathek"),
+                     "vmwarevm": String(localized: "Virtuelle Maschine (VMware)"),
+                     "bundle": String(localized: "Programmpaket")]
         if let name = names[ext] { return "\(name) (.\(ext))" }
         if let type = UTType(filenameExtension: ext), !type.isDynamic, let text = type.localizedDescription {
             return "\(text) (.\(ext))"

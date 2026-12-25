@@ -1,0 +1,27 @@
+# SpaceGlance – Anleitung
+
+[English](Help.md)
+
+## Installation
+1. [Neueste Version herunterladen](https://github.com/moestaverne77/SpaceGlance/releases/latest) und das ZIP entpacken.
+2. `SpaceGlance.app` in den Ordner *Programme* ziehen und öffnen.
+3. Unter *Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff* SpaceGlance einschalten.
+
+## Einlesen
+Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drücke ⌘O. Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner.
+
+## Ansehen
+- Jede Kachel ist eine Datei oder ein Paket, die Fläche entspricht dem belegten Platz.
+- Klick wählt aus, Doppelklick vergrößert, ⌘↑ geht eine Ebene höher.
+- Leertaste in der Ordnerliste: Vorschau.
+- Klick auf eine Dateiart rechts hebt sie hervor, Esc hebt das auf.
+
+## Löschen und aufräumen
+- Alles geht in den Papierkorb. Der Platz wird erst beim Leeren frei.
+- Bei Dateien des Administrators fragt der Finder nach deinem Passwort.
+- **Apps:** Zugehörige Dateien werden angezeigt. Prüfe nicht angehakte Treffer selbst.
+- **Aufräumen (⇧⌘A):** typische Platzfresser, nichts ist vorausgewählt. „Papierkorb leeren“ ist endgültig.
+- **Pakete** (Apps, Fotomediathek, virtuelle Maschinen) sind ein Objekt. In ihrem Inhalt wird nichts gelöscht.
+
+## Updates und Sprache
+In den Einstellungen (⌘,) wählst du die Sprache und die Updatesuche. Eine neue Version wird erst nach deiner Bestätigung installiert.
