@@ -20,7 +20,7 @@ Choose a drive or folder, drag a folder into the window, or press ⌘O. The tota
 - Everything goes to the Trash. Space is freed only when you empty it.
 - For files owned by the administrator, the Finder asks for your password.
 - **Apps:** related files are listed. Check unselected matches yourself.
-- **Clean Up (⇧⌘A):** typical space hogs, nothing is preselected. Emptying the Trash is permanent.
+- **Clean Up (⇧⌘A):** typical space hogs, nothing is preselected. Emptying the Trash and deleting local Time Machine snapshots are permanent.
 - **Packages** (apps, Photos library, virtual machines) are one item. Nothing inside them can be deleted.
 
 ## Updates and language

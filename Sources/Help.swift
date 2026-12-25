@@ -24,6 +24,7 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: 3, title: String(localized: "Aufräumen"), symbol: "sparkles", paragraphs: [
             String(localized: "Das Fenster „Aufräumen“ (⇧⌘A) zeigt Installationsdateien, Xcode-Zwischendaten, Caches, Protokolle und Geräte-Backups. Nichts ist vorausgewählt."),
+            String(localized: "Lokale Time-Machine-Schnappschüsse belegen Platz, der in keinem Ordner erscheint. Du kannst sie dort endgültig löschen."),
             String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen.")
         ]),
         HelpTopic(id: 4, title: String(localized: "Apps entfernen"), symbol: "app.badge.checkmark", paragraphs: [

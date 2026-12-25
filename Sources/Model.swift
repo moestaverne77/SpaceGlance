@@ -167,6 +167,18 @@ final class AppModel {
         }
     }
 
+    /// Endgültig. Der Aufrufer fragt vorher nach. Nach dem Passwort fragt bei Bedarf macOS selbst.
+    func deleteSnapshots(_ items: [Snapshots.Item]) async {
+        let protected = await Task.detached { Snapshots.delete(items) }.value
+        guard !protected.isEmpty else { return }
+        var failure: NSDictionary?
+        NSAppleScript(source: Snapshots.deleteScript(protected))?.executeAndReturnError(&failure)
+        if failure?[NSAppleScript.errorNumber] as? Int == -128 { return }   // im Passwortfenster abgebrochen
+        if await !Task.detached(operation: { Snapshots.remaining(of: protected) }).value.isEmpty {
+            errorMessage = String(localized: "Nicht alle Schnappschüsse konnten gelöscht werden.")
+        }
+    }
+
     /// Legt alles in den Papierkorb und gibt zurück, was tatsächlich weg ist.
     /// Was Administratorrechte braucht, geht gesammelt an den Finder, damit nur einmal bestätigt werden muss.
     /// Scheitert `required` (die App), bleibt der Rest erhalten.

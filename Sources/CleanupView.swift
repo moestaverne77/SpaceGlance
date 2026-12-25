@@ -8,6 +8,10 @@ struct CleanupView: View {
     @State private var trashSize: Int64 = 0
     @State private var chosen: Set<URL> = []
     @State private var confirmEmpty = false
+    /// nil, wenn macOS die Liste nicht herausgibt.
+    @State private var snapshots: [Snapshots.Item]?
+    @State private var confirmSnapshots = false
+    @State private var deletingSnapshots = false
 
     private var total: Int64 {
         (items ?? []).filter { chosen.contains($0.url) }.reduce(0) { $0 + $1.size }
@@ -23,6 +27,7 @@ struct CleanupView: View {
                     ForEach(Cleanup.Category.allCases, id: \.self) { category in
                         section(category, items.filter { $0.category == category })
                     }
+                    snapshotSection
                     if items.isEmpty {
                         Text("Nichts Größeres gefunden.").foregroundStyle(.secondary)
                     }
@@ -64,6 +69,20 @@ struct CleanupView: View {
         } message: {
             Text("Alles im Papierkorb wird gelöscht, auch von angeschlossenen Laufwerken. Das lässt sich nicht widerrufen.")
         }
+        .confirmationDialog("Lokale Schnappschüsse löschen?", isPresented: $confirmSnapshots) {
+            Button("Endgültig löschen", role: .destructive) {
+                let items = snapshots ?? []
+                deletingSnapshots = true
+                Task {
+                    await model.deleteSnapshots(items)
+                    deletingSnapshots = false
+                    await reload()
+                }
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Dateistände, die nur in diesen Schnappschüssen liegen, lassen sich danach nicht wiederherstellen. Backups auf einer Time-Machine-Festplatte bleiben erhalten.")
+        }
         // Fehler hier zeigen, sonst läge die Meldung hinter diesem Fenster.
         .alert("Das hat nicht geklappt",
                isPresented: Binding(get: { activeState == .key && model.errorMessage != nil },
@@ -71,6 +90,35 @@ struct CleanupView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
+        }
+    }
+
+    private var snapshotSection: some View {
+        Section {
+            if let snapshots {
+                if snapshots.isEmpty { Text("Keine vorhanden.").foregroundStyle(.secondary) }
+                ForEach(snapshots) { snapshot in
+                    Label(snapshot.date.formatted(date: .abbreviated, time: .shortened),
+                          systemImage: "clock.arrow.circlepath")
+                }
+            } else {
+                Text("macOS hat die Liste nicht herausgegeben.").foregroundStyle(.secondary)
+            }
+        } header: {
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Lokale Schnappschüsse")
+                    Text("Time Machine hält darin frühere Dateistände fest. macOS nennt ihre Größe nicht und löscht sie bei Platzbedarf selbst.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if deletingSnapshots {
+                    ProgressView().controlSize(.small)
+                } else if snapshots?.isEmpty == false {
+                    Button("Alle löschen …") { confirmSnapshots = true }
+                        .buttonStyle(.link)
+                }
+            }
         }
     }
 
@@ -106,9 +154,10 @@ struct CleanupView: View {
     }
 
     private func reload() async {
-        let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize()) }.value
+        let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize(), Snapshots.list()) }.value
         items = result.0
         trashSize = result.1
+        snapshots = result.2
         chosen.formIntersection(result.0.map(\.url))
     }
 }

@@ -144,3 +144,12 @@
 "„%@“ entfernen" = "Remove “%@”";
 "„%@“ in den Papierkorb legen?" = "Move “%@” to the Trash?";
 "„%@“ konnte nicht geöffnet werden." = "“%@” couldn't be opened.";
+"Nicht alle Schnappschüsse konnten gelöscht werden." = "Not all snapshots could be deleted.";
+"Lokale Schnappschüsse löschen?" = "Delete local snapshots?";
+"Dateistände, die nur in diesen Schnappschüssen liegen, lassen sich danach nicht wiederherstellen. Backups auf einer Time-Machine-Festplatte bleiben erhalten." = "File versions that exist only in these snapshots can't be recovered afterwards. Backups on a Time Machine disk are kept.";
+"Keine vorhanden." = "None found.";
+"macOS hat die Liste nicht herausgegeben." = "macOS didn't provide the list.";
+"Lokale Schnappschüsse" = "Local snapshots";
+"Time Machine hält darin frühere Dateistände fest. macOS nennt ihre Größe nicht und löscht sie bei Platzbedarf selbst." = "Time Machine keeps earlier file versions in them. macOS doesn't report their size and deletes them itself when space is needed.";
+"Alle löschen …" = "Delete All…";
+"Lokale Time-Machine-Schnappschüsse belegen Platz, der in keinem Ordner erscheint. Du kannst sie dort endgültig löschen." = "Local Time Machine snapshots use space that doesn't show up in any folder. You can permanently delete them there.";

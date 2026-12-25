@@ -59,3 +59,7 @@ tell application \"Finder\" to empty trash
 vV
 while /bin/kill -0 \"$0\" 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open \"$1\"
 x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles
+/usr/bin/tmutil deletelocalsnapshots %@
+do shell script \"%@\" with administrator privileges
+en_US_POSIX
+yyyy-MM-dd-HHmmss

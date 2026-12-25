@@ -24,5 +24,19 @@ func cleanupTests() -> Int {
         print("Aufräumen findet: \(found)")
         return 1
     }
+
+    let list = "Snapshots for disk /:\ncom.apple.TimeMachine.2026-12-25-101500.local\n"
+        + "com.apple.os.update-ABC123\ncom.apple.TimeMachine.2026-12-25-101500; rm.local\n"
+    let snapshots = Snapshots.parse(list)
+    if snapshots.map(\.id) != ["2026-12-25-101500"] {
+        print("Schnappschüsse: \(snapshots)")
+        return 1
+    }
+    // Nur zur Ansicht im Protokoll: Was liefert und löscht tmutil hier wirklich?
+    if ProcessInfo.processInfo.environment["CI"] != nil {
+        let real = Snapshots.list()
+        print("Vorhandene Schnappschüsse: \(real?.map(\.id).description ?? "keine Auskunft")")
+        print("Ohne Administratorrechte nicht löschbar: \(Snapshots.delete(real ?? []).map(\.id))")
+    }
     return 0
 }

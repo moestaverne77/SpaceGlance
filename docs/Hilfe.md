@@ -20,7 +20,7 @@ Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drüc
 - Alles geht in den Papierkorb. Der Platz wird erst beim Leeren frei.
 - Bei Dateien des Administrators fragt der Finder nach deinem Passwort.
 - **Apps:** Zugehörige Dateien werden angezeigt. Prüfe nicht angehakte Treffer selbst.
-- **Aufräumen (⇧⌘A):** typische Platzfresser, nichts ist vorausgewählt. „Papierkorb leeren“ ist endgültig.
+- **Aufräumen (⇧⌘A):** typische Platzfresser, nichts ist vorausgewählt. „Papierkorb leeren“ ist endgültig, ebenso das Löschen lokaler Time-Machine-Schnappschüsse.
 - **Pakete** (Apps, Fotomediathek, virtuelle Maschinen) sind ein Objekt. In ihrem Inhalt wird nichts gelöscht.
 
 ## Updates und Sprache

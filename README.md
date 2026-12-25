@@ -27,7 +27,7 @@ Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugrif
 - Laufwerk oder Ordner einlesen (auch per Drag & Drop)
 - Kachelansicht (Squarified Treemap), Doppelklick vergrößert
 - Ordnerliste nach Größe, mit der Kachelansicht verknüpft
-- Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Geräte-Backups und Papierkorb
+- Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Geräte-Backups, lokale Time-Machine-Schnappschüsse und Papierkorb
 - Updates direkt in der App installieren (Suche abschaltbar)
 - Deutsch und Englisch, nach Systemsprache oder in den Einstellungen gewählt
 - Beim Löschen einer App: zugehörige Dateien anzeigen und mit entfernen
