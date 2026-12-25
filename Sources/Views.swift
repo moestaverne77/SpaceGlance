@@ -108,7 +108,8 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if model.root != nil {
             VStack(spacing: 0) {
-                if model.unreadable > 0 { AccessBanner(count: model.unreadable) }
+                // Mit Vollzugriff bliebe der Rat wirkungslos: Einige Ordner sperrt macOS für jede App.
+                if !model.locked.isEmpty && !model.fullDiskAccess { AccessBanner(count: model.locked.count) }
                 TreemapView(model: model)
             }
         } else {
@@ -186,16 +187,22 @@ struct AccessBanner: View {
             Label("\(count.formatted()) Objekte konnten nicht gelesen werden. Für ein vollständiges Ergebnis braucht SpaceGlance den Festplattenvollzugriff.",
                   systemImage: "lock")
             Spacer()
-            Button("Systemeinstellungen öffnen") {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                    NSWorkspace.shared.open(url)
-                }
-            }
+            AccessButton()
         }
         .font(.callout)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(.bar)
+    }
+}
+
+struct AccessButton: View {
+    var body: some View {
+        Button("Systemeinstellungen öffnen") {
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                NSWorkspace.shared.open(url)
+            }
+        }
     }
 }
 

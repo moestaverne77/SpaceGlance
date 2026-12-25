@@ -15,7 +15,7 @@ Choose a drive or folder, drag a folder into the window, or press ⌘O. The tota
 ## Exploring
 - Each tile is a file or a package; its area shows the space used.
 - Click to select, double-click to zoom in, ⌘↑ to go up one level.
-- The bar at the bottom left shows how full the volume is. Purgeable space counts as available.
+- The bar at the bottom left shows how full the volume is. Purgeable space counts as available. Click “Not scanned” to see what is missing.
 - Press Space in the folder list for a preview.
 - Click a file type on the right to see only its files, enlarged to fill the view. For packages such as the Photos library, the individual files inside appear. Click again or press Esc to show everything.
 

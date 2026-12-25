@@ -29,7 +29,9 @@ final class AppModel {
     var highlightedKind: String? { didSet { if highlightedKind != oldValue { kindChosenAt = .now } } }
     @ObservationIgnored private var kindChosenAt = Date.distantPast
     private(set) var progress: ScanProgress?
-    private(set) var unreadable = 0
+    /// Pfade, die sich beim Einlesen nicht lesen ließen.
+    private(set) var locked: [String] = []
+    private(set) var fullDiskAccess = Missing.hasFullDiskAccess
     /// Laut macOS belegter Platz, wenn ein ganzes Laufwerk eingelesen wird.
     private(set) var volumeUsed: Int64?
     /// Das zuletzt eingelesene Volume, vorher das Startvolume.
@@ -95,7 +97,8 @@ final class AppModel {
                 if let result = try? await worker.value, !Task.isCancelled {
                     root = result.root
                     zoomRoot = result.root
-                    unreadable = result.unreadable
+                    locked = result.locked
+                    fullDiskAccess = Missing.hasFullDiskAccess
                     expanded = [result.root.id]
                     // Wer ein Paket selbst einliest, will hineinschauen.
                     if result.root.isPackage { openedPackages = [result.root.id] }

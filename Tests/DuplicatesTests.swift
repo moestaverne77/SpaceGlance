@@ -40,5 +40,23 @@ func duplicatesTests() -> Int {
     expect(Duplicates.removable([b], in: groups) == [b])
     _ = write("a.bin", middle: 9)
     expect(Duplicates.removable([b], in: groups).isEmpty)
+
+    // Andere Volumes im selben APFS-Container
+    func volume(_ id: String, _ name: String, _ used: Int, _ roles: [String] = []) -> [String: Any] {
+        ["DeviceIdentifier": id, "Name": name, "CapacityInUse": used, "Roles": roles]
+    }
+    let list: [String: Any] = ["Containers": [
+        ["Volumes": [volume("disk3s1", "Macintosh HD", 10, ["System"]), volume("disk3s5", "Data", 700, ["Data"]),
+                     volume("disk3s6", "VM", 20, ["VM"])]],
+        ["Volumes": [volume("disk5s1", "Extern", 700), volume("disk5s2", "Time Machine", 1400, ["Backup"])]]
+    ]]
+    let data = (try? PropertyListSerialization.data(fromPropertyList: list, format: .xml, options: 0)) ?? Data()
+    expect(Missing.parse(data, device: "/dev/disk5s1").map(\.name) == ["Time Machine"])
+    expect(Missing.parse(data, device: "/dev/disk3s1s1").map(\.name) == ["VM"])
+    expect(Missing.parse(data, device: "/dev/disk9s1").isEmpty)
+    if ProcessInfo.processInfo.environment["CI"] != nil {
+        print("Andere Volumes hier: \(Missing.otherVolumes(besides: URL(fileURLWithPath: "/")).map(\.name))")
+        print("Vollzugriff hier: \(Missing.hasFullDiskAccess)")
+    }
     return failed
 }

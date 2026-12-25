@@ -80,3 +80,8 @@ database/Photos.sqlite
 /System
 Users
 /andere
+CapacityInUse
+DeviceIdentifier
+Library/Application Support/com.apple.TCC/TCC.db
+Name
+Roles

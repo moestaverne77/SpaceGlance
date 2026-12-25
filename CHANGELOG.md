@@ -5,11 +5,15 @@
 - Dubletten finden: Dateien mit genau gleichem Inhalt, auch wenn sie anders heißen
 - „Andere Dateien“ im Speicherbalken lässt sich auswählen
 - Keine Lücken mehr in der Kachelansicht
+- Klick auf „Nicht eingelesen“ erklärt, was fehlt
+- Der Hinweis auf den Festplattenvollzugriff verschwindet, sobald er erteilt ist
 
 ### English
 - Find duplicates: files with exactly the same content, even if their names differ
 - “Other files” in the storage bar can be selected
 - No more gaps in the treemap
+- Click “Not scanned” to see what is missing
+- The Full Disk Access notice disappears once access is granted
 
 ## 1.2.0
 ### Deutsch

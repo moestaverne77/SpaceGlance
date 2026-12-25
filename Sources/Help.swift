@@ -10,7 +10,8 @@ struct HelpTopic: Identifiable {
         HelpTopic(id: 0, title: String(localized: "Erste Schritte"), symbol: "play.circle", paragraphs: [
             String(localized: "Wähle auf der Startseite ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen oder ⌘O drücken."),
             String(localized: "Beim Einlesen eines ganzen Laufwerks zeigt ein Balken, wie weit SpaceGlance ungefähr ist."),
-            String(localized: "Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner.")
+            String(localized: "Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner."),
+            String(localized: "Ein Klick auf „Nicht eingelesen“ im Balken erklärt, was dort fehlt, zum Beispiel andere Volumes auf derselben Platte.")
         ]),
         HelpTopic(id: 1, title: String(localized: "Ansehen"), symbol: "square.grid.3x3.square", paragraphs: [
             String(localized: "Jede Kachel ist eine Datei oder ein Paket. Die Fläche entspricht dem belegten Platz, die Farbe der Dateiart."),

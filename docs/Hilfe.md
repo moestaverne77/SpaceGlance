@@ -15,7 +15,7 @@ Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drüc
 ## Ansehen
 - Jede Kachel ist eine Datei oder ein Paket, die Fläche entspricht dem belegten Platz.
 - Klick wählt aus, Doppelklick vergrößert, ⌘↑ geht eine Ebene höher.
-- Der Balken unten links zeigt die Belegung des Volumes. Löschbarer Speicher zählt als verfügbar.
+- Der Balken unten links zeigt die Belegung des Volumes. Löschbarer Speicher zählt als verfügbar. Ein Klick auf „Nicht eingelesen“ erklärt, was fehlt.
 - Leertaste in der Ordnerliste: Vorschau.
 - Klick auf eine Dateiart rechts zeigt nur ihre Dateien, vergrößert auf die ganze Fläche. Bei Paketen wie der Fotomediathek erscheinen die einzelnen Dateien darin. Ein zweiter Klick oder Esc zeigt wieder alles.
 

@@ -66,7 +66,8 @@ struct ScanProgress: Sendable {
 
 struct ScanResult: Sendable {
     let root: FileNode
-    let unreadable: Int
+    /// Pfade, die sich nicht lesen ließen.
+    let locked: [String]
     let kinds: [String: KindTotal]
 }
 
@@ -100,7 +101,7 @@ enum Scanner {
         var next = 0
         var hardLinks = Set<NSObject>()
         var clones = Set<Int64>()
-        var unreadable = 0
+        var locked: [String] = []
         var status = ScanProgress()
         var lastReport = Date.distantPast
 
@@ -114,14 +115,14 @@ enum Scanner {
                 do {
                     urls = try manager.contentsOfDirectory(at: directory.url, includingPropertiesForKeys: Array(keys))
                 } catch {
-                    unreadable += 1
+                    locked.append(directory.url.path)
                     return
                 }
                 let atDiskRoot = directory === root && rootURL.path == "/"
                 for url in urls {
                     // Über den Namen prüfen: Der Pfadvergleich greift bei diesen Einträgen nicht zuverlässig.
                     if atDiskRoot && [".nofollow", ".resolve", ".vol"].contains(url.lastPathComponent) { continue }
-                    guard let values = try? url.resourceValues(forKeys: keys) else { unreadable += 1; continue }
+                    guard let values = try? url.resourceValues(forKeys: keys) else { locked.append(url.path); continue }
                     let isDirectory = values.isDirectory == true && values.isSymbolicLink != true
                     let node = FileNode(name: url.lastPathComponent, isDirectory: isDirectory,
                                         isPackage: isDirectory && values.isPackage == true, parent: directory)
@@ -167,6 +168,6 @@ enum Scanner {
             directory.fileCount = directory.children.reduce(0) { $0 + $1.fileCount }
             directory.children.sort { $0.size > $1.size }
         }
-        return ScanResult(root: root, unreadable: unreadable, kinds: kinds)
+        return ScanResult(root: root, locked: locked, kinds: kinds)
     }
 }

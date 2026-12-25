@@ -214,3 +214,12 @@
 "Bei Ordnern, die mit iCloud oder anderen Diensten abgeglichen werden, verschwindet eine gelöschte Datei auch auf deinen anderen Geräten." = "In folders synced with iCloud or other services, a deleted file also disappears from your other devices.";
 "Doppelte Fotos in der Mediathek findet die Fotos-App selbst im Album „Duplikate“." = "The Photos app finds duplicate photos in your library itself, in the Duplicates album.";
 "Graue Flächen am Rand eines Ordners stehen für Dateien, die für eigene Kacheln zu klein sind." = "Gray areas at the edge of a folder stand for files too small to get their own tile.";
+"Ein Klick auf „Nicht eingelesen“ im Balken erklärt, was dort fehlt, zum Beispiel andere Volumes auf derselben Platte." = "Click “Not scanned” in the bar to see what is missing, for example other volumes on the same disk.";
+"Nicht eingelesen: %@" = "Not scanned: %@";
+"Eingelesen ist nur der Ordner „%@“. Der Rest des Volumes zählt hier mit." = "Only the folder “%@” was scanned. The rest of the volume is included here.";
+"Weitere Volumes auf derselben Platte:" = "Other volumes on the same disk:";
+"Auch Schnappschüsse und Verwaltungsdaten von macOS belegen Platz, der in keinem Ordner erscheint." = "Snapshots and macOS management data also use space that doesn't show up in any folder.";
+"Nicht lesbare Objekte: %@" = "Unreadable items: %@";
+"und %@ weitere" = "and %@ more";
+"Diese sperrt macOS auch mit Festplattenvollzugriff." = "macOS keeps these locked even with Full Disk Access.";
+"Mit Festplattenvollzugriff kann SpaceGlance die meisten davon lesen." = "With Full Disk Access, SpaceGlance can read most of them.";

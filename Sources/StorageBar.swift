@@ -39,6 +39,9 @@ struct StorageBar: View {
         var kind: String?
     }
 
+    @State private var showMissing = false
+    private static let missing = "missing"
+
     private var segments: [Segment] {
         guard model.root != nil else {
             return [Segment(id: "used", label: String(localized: "Belegt"), size: volume.used, color: .gray)]
@@ -50,7 +53,7 @@ struct StorageBar: View {
         let missing = volume.used - model.kinds.reduce(0) { $0 + $1.size }
         result.append(Segment(id: "others", label: String(localized: "Andere Dateien"), size: others, color: .gray,
                               kind: AppModel.otherKinds))
-        result.append(Segment(id: "missing", label: String(localized: "Nicht eingelesen"), size: missing,
+        result.append(Segment(id: Self.missing, label: String(localized: "Nicht eingelesen"), size: missing,
                               color: .gray.opacity(0.5)))
         return result.filter { $0.size > 0 }
     }
@@ -94,6 +97,9 @@ struct StorageBar: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .popover(isPresented: $showMissing, arrowEdge: .trailing) {
+            MissingView(model: model, volume: volume, size: segments.first { $0.id == Self.missing }?.size ?? 0)
+        }
     }
 
     private func entry(_ label: String, _ size: Int64, _ color: Color) -> some View {
@@ -108,8 +114,9 @@ struct StorageBar: View {
         .accessibilityLabel(Text(verbatim: "\(label): \(size.byteText)"))
     }
 
-    /// Klick zeigt nur diese Dateiart, ein zweiter Klick wieder alles.
+    /// Klick zeigt nur diese Dateiart, ein zweiter Klick wieder alles. "Nicht eingelesen" erklärt sich.
     private func highlight(_ segment: Segment) {
+        if segment.id == Self.missing { showMissing = true }
         if let kind = segment.kind { model.toggleKind(kind) }
     }
 }
