@@ -72,3 +72,4 @@ com.apple.Photos
 end timeout
 tell application id \"com.apple.Photos\" to spotlight media item id \"%@\"\n
 with timeout of 20 seconds\n
+photoDeletions

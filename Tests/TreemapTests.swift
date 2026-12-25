@@ -55,5 +55,9 @@ func treemapTests() -> Int {
     let library = URL(fileURLWithPath: "/Users/x/Pictures/A.photoslibrary")
     expect(PhotoLibrary.contains(library, URL(fileURLWithPath: "/System/Volumes/Data/Users/x/Pictures/A.photoslibrary/originals/0/a.heic")))
     expect(!PhotoLibrary.contains(library, URL(fileURLWithPath: "/Users/x/Pictures/B.photoslibrary/originals/0/a.heic")))
+
+    let day: TimeInterval = 24 * 3600
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    expect(PhotoLibrary.stillKept([now - 31 * day, now - 29 * day, now], now: now).count == 2)
     return failed
 }

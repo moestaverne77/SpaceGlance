@@ -178,3 +178,9 @@
 "Foto gelöscht" = "Photo deleted";
 "Der Platz wird erst frei, wenn du in Fotos das Album „Zuletzt gelöscht“ leerst." = "The space is only freed when you empty the Recently Deleted album in Photos.";
 "Einzelne Fotos löschst du im Kontextmenü mit „In Fotos löschen“. Das übernimmt die Fotos-App, damit deine Mediathek heil bleibt. Es geht nur mit Originalen der System-Fotomediathek." = "To delete single photos, use Delete in Photos in the context menu. Photos does the work, so your library stays intact. This only works for originals in the System Photo Library.";
+"1 Foto liegt noch in „Zuletzt gelöscht“." = "1 photo is still in Recently Deleted.";
+"%@ Fotos liegen noch in „Zuletzt gelöscht“." = "%@ photos are still in Recently Deleted.";
+"Gezählt werden nur Fotos, die du in den letzten 30 Tagen über SpaceGlance gelöscht hast." = "Only photos you deleted with SpaceGlance in the last 30 days are counted.";
+"Fotos öffnen" = "Open Photos";
+"Wähle in Fotos „Zuletzt gelöscht“ und dann „Alle löschen“." = "In Photos, choose Recently Deleted, then Delete All.";
+"Ausblenden" = "Hide";

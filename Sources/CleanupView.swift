@@ -45,6 +45,20 @@ struct CleanupView: View {
                     .disabled(trashSize == 0)
                 Spacer()
             }
+            if model.recentlyDeletedPhotos > 0 {
+                HStack {
+                    Label(model.recentlyDeletedPhotos == 1
+                            ? String(localized: "1 Foto liegt noch in „Zuletzt gelöscht“.")
+                            : String(localized: "\(model.recentlyDeletedPhotos.formatted()) Fotos liegen noch in „Zuletzt gelöscht“."),
+                          systemImage: "photo.on.rectangle")
+                        .help("Gezählt werden nur Fotos, die du in den letzten 30 Tagen über SpaceGlance gelöscht hast.")
+                    Button("Fotos öffnen") { PhotoLibrary.openApp() }
+                        .help("Wähle in Fotos „Zuletzt gelöscht“ und dann „Alle löschen“.")
+                    Button("Ausblenden") { model.dismissDeletedPhotos() }
+                        .buttonStyle(.link)
+                    Spacer()
+                }
+            }
             HStack {
                 Text("Ausgewählt: \(total.byteText)").monospacedDigit()
                 Spacer()
@@ -163,6 +177,7 @@ struct CleanupView: View {
     }
 
     private func reload() async {
+        model.refreshDeletedPhotos()
         let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize(), Snapshots.list(), Snapshots.purgeable()) }.value
         items = result.0
         trashSize = result.1

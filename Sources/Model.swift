@@ -42,6 +42,8 @@ final class AppModel {
     var errorMessage: String?
     var photoToDelete: PhotoLibrary.Photo?
     var photoDeleted = false
+    /// So viele über SpaceGlance gelöschte Fotos liegen vermutlich noch in "Zuletzt gelöscht".
+    private(set) var recentlyDeletedPhotos = PhotoLibrary.recentDeletions.count
     var showFolderPicker = false
     private var kindTotals: [String: KindTotal] = [:]
     private var scanTask: Task<Void, Never>?
@@ -152,11 +154,22 @@ final class AppModel {
     func deleteInPhotos(_ photo: PhotoLibrary.Photo) {
         Task {
             do {
-                photoDeleted = try await PhotoLibrary.delete(photo)
+                guard try await PhotoLibrary.delete(photo) else { return }
+                PhotoLibrary.recentDeletions.append(.now)
+                refreshDeletedPhotos()
+                photoDeleted = true
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// Nach 30 Tagen löscht Fotos selbst, dann fällt auch der Hinweis weg.
+    func refreshDeletedPhotos() { recentlyDeletedPhotos = PhotoLibrary.recentDeletions.count }
+
+    func dismissDeletedPhotos() {
+        PhotoLibrary.recentDeletions = []
+        refreshDeletedPhotos()
     }
 
     func copyPath(_ node: FileNode) {

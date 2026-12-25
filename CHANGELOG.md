@@ -4,12 +4,12 @@
 ### Deutsch
 - Klick auf eine Dateiart zeigt nur ihre Dateien, mit fließendem Übergang
 - Bei Paketen wie der Fotomediathek siehst du dabei die einzelnen Dateien darin
-- Fotos aus der Mediathek in der Fotos-App zeigen oder löschen
+- Fotos aus der Mediathek in der Fotos-App zeigen oder löschen, mit Hinweis auf „Zuletzt gelöscht“
 
 ### English
 - Click a file type to see only its files, with a smooth transition
 - For packages such as the Photos library, this shows the individual files inside
-- Show or delete items from the Photos library in the Photos app
+- Show or delete items from the Photos library in the Photos app, with a reminder about Recently Deleted
 
 ## 1.1.0
 ### Deutsch

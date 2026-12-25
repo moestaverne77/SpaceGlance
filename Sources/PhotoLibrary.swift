@@ -49,6 +49,26 @@ enum PhotoLibrary {
         return Photo(library: library.url, uuid: uuid, name: node.name)
     }
 
+    // MARK: Zuletzt gelöscht
+
+    /// So lange behält Fotos gelöschte Bilder höchstens.
+    private static let keptFor: TimeInterval = 30 * 24 * 3600
+
+    static func stillKept(_ deletions: [Date], now: Date = .now) -> [Date] {
+        deletions.filter { now.timeIntervalSince($0) < keptFor }
+    }
+
+    /// Zeitpunkte der Löschungen über SpaceGlance. Ob das Album inzwischen geleert wurde, verrät macOS nicht.
+    static var recentDeletions: [Date] {
+        get { stillKept(UserDefaults.standard.array(forKey: "photoDeletions") as? [Date] ?? []) }
+        set { UserDefaults.standard.set(newValue, forKey: "photoDeletions") }
+    }
+
+    @MainActor static func openApp() {
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Photos") else { return }
+        NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     // MARK: Zeigen
 
     /// Fehlertext oder nil. Fotos sucht in der Mediathek, die dort gerade geöffnet ist.

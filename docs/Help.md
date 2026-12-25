@@ -24,7 +24,7 @@ Choose a drive or folder, drag a folder into the window, or press ⌘O. The tota
 - For files owned by the administrator, the Finder asks for your password.
 - **Apps:** related files are listed. Check unselected matches yourself.
 - **Clean Up (⇧⌘A):** typical space hogs, nothing is preselected. Emptying the Trash and deleting local Time Machine snapshots are permanent.
-- **Photos:** right-click an original in the library, then choose Show in Photos or Delete in Photos. With iCloud Photos, it disappears from all devices. Space is freed when you empty Recently Deleted. Deleting only works in the System Photo Library.
+- **Photos:** right-click an original in the library, then choose Show in Photos or Delete in Photos. With iCloud Photos, it disappears from all devices. Space is freed when you empty Recently Deleted in Photos. The Clean Up window reminds you. Deleting only works in the System Photo Library.
 - **Packages** (apps, Photos library, virtual machines) are one item. SpaceGlance itself never deletes anything inside them.
 
 ## Updates and language
