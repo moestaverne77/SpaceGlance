@@ -24,10 +24,10 @@ struct CleanupView: View {
 
             if let items {
                 List {
+                    snapshotSection
                     ForEach(Cleanup.Category.allCases, id: \.self) { category in
                         section(category, items.filter { $0.category == category })
                     }
-                    snapshotSection
                     if items.isEmpty {
                         Text("Nichts Größeres gefunden.").foregroundStyle(.secondary)
                     }
