@@ -10,7 +10,7 @@ Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansich
 
 Voraussetzung: macOS 27.
 
-Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und sendet nichts ins Netz.
+Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Einzige Netzwerkverbindung ist die Updatesuche auf GitHub, die du in den Einstellungen abschalten kannst.
 
 ## Bilder
 
@@ -24,6 +24,7 @@ Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugrif
 - Kachelansicht (Squarified Treemap), Doppelklick vergrößert
 - Ordnerliste nach Größe, mit der Kachelansicht verknüpft
 - Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Geräte-Backups und Papierkorb
+- Updatesuche (abschaltbar)
 - Beim Löschen einer App: zugehörige Dateien anzeigen und mit entfernen
 - Pakete (Apps, Fotomediathek …) als ein Objekt, Inhalt auf Wunsch und vor dem Löschen geschützt
 - Dateiarten mit Farben und Hervorhebung

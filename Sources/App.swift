@@ -12,6 +12,8 @@ struct SpaceGlanceApp: App {
         .defaultSize(width: 1200, height: 760)
         .commands { AppCommands(model: model) }
 
+        Settings { SettingsView() }
+
         Window("SpaceGlance Hilfe", id: "help") { HelpView() }
             .windowResizability(.contentSize)
     }
@@ -23,6 +25,10 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         SidebarCommands()
+
+        CommandGroup(after: .appInfo) {
+            Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(manual: true) } }
+        }
 
         CommandGroup(replacing: .newItem) {
             Button("Ordner öffnen …") { openWindow(id: "main"); model.showFolderPicker = true }

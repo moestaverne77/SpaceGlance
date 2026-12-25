@@ -36,6 +36,8 @@ struct ContentView: View {
             return true
         }
         .quickLookPreview($model.previewURL)
+        .updateAlert(enabled: !model.isScanning && !model.showCleanup && model.appToRemove == nil)
+        .task { await UpdateChecker.shared.autoCheckIfNeeded() }
         .sheet(isPresented: $model.showCleanup) { CleanupView(model: model) }
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog("„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?",
