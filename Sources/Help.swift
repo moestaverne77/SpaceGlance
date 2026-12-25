@@ -17,7 +17,7 @@ struct HelpTopic: Identifiable {
             String(localized: "Ein Klick wählt aus, ein Doppelklick vergrößert den Ordner. Mit ⌘↑ gehst du eine Ebene höher."),
             String(localized: "Der Balken unten links zeigt, wie voll das Volume ist. Löschbarer Speicher zählt dabei als verfügbar, wie in den Systemeinstellungen."),
             String(localized: "In der Ordnerliste zeigt die Leertaste eine Vorschau."),
-            String(localized: "Klicke rechts auf eine Dateiart, um sie hervorzuheben. Die Esc-Taste hebt das wieder auf.")
+            String(localized: "Klicke rechts auf eine Dateiart, um nur ihre Dateien zu sehen. Ein zweiter Klick oder die Esc-Taste zeigt wieder alles.")
         ]),
         HelpTopic(id: 2, title: String(localized: "Löschen"), symbol: "trash", paragraphs: [
             String(localized: "Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst."),

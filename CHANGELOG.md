@@ -1,5 +1,12 @@
 # Versionsverlauf / Changelog
 
+## 1.2.0
+### Deutsch
+- Klick auf eine Dateiart zeigt nur ihre Dateien, mit fließendem Übergang
+
+### English
+- Click a file type to see only its files, with a smooth transition
+
 ## 1.1.0
 ### Deutsch
 - Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Backups, lokale Schnappschüsse und Papierkorb

@@ -109,9 +109,8 @@ struct StorageBar: View {
         .accessibilityLabel(Text(verbatim: "\(label): \(size.byteText)"))
     }
 
-    /// Klick hebt die Dateiart hervor, ein zweiter Klick hebt das wieder auf.
+    /// Klick zeigt nur diese Dateiart, ein zweiter Klick wieder alles.
     private func highlight(_ segment: Segment) {
-        guard let kind = segment.kind else { return }
-        model.highlightedKind = model.highlightedKind == kind ? nil : kind
+        if let kind = segment.kind { model.toggleKind(kind) }
     }
 }

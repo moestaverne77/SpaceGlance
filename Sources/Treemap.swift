@@ -1,105 +1,35 @@
 import SwiftUI
 
-struct Tile {
-    let node: FileNode
-    let rect: CGRect
-}
-
-struct TreemapLayout {
-    var tiles: [Tile] = []
-    /// Fläche jedes gezeichneten Eintrags, auch der Ordner (für die Auswahlmarkierung).
-    var frames: [ObjectIdentifier: CGRect] = [:]
-
-    func node(at point: CGPoint) -> FileNode? { tiles.first { $0.rect.contains(point) }?.node }
-
-    /// Ordner, die kleiner als das sind, werden als eine Kachel gezeichnet.
-    private static let minSide: CGFloat = 4
-
-    static func make(root: FileNode, in bounds: CGRect, openedPackages: Set<ObjectIdentifier>) -> TreemapLayout {
-        var layout = TreemapLayout()
-        var stack = [Tile(node: root, rect: bounds)]
-        while let tile = stack.popLast() {
-            layout.frames[tile.node.id] = tile.rect
-            let small = min(tile.rect.width, tile.rect.height) < minSide
-            let open = !tile.node.isPackage || openedPackages.contains(tile.node.id)
-            if tile.node.isDirectory && open && !small && tile.node.size > 0 {
-                stack.append(contentsOf: squarify(tile.node.children, size: tile.node.size, in: tile.rect))
-            } else {
-                layout.tiles.append(tile)
-            }
-        }
-        return layout
-    }
-
-    /// "Squarified Treemap" nach Bruls, Huizing und van Wijk. `nodes` ist absteigend nach Größe sortiert.
-    private static func squarify(_ nodes: [FileNode], size: Int64, in rect: CGRect) -> [Tile] {
-        let scale = Double(rect.width * rect.height) / Double(size)
-        var free = rect
-        var result: [Tile] = []
-        var start = 0
-
-        while start < nodes.count {
-            let side = Double(min(free.width, free.height))
-            let largest = Double(nodes[start].size) * scale
-            // Was kleiner als ein Bildpunkt wäre, wird nicht mehr gezeichnet.
-            if side <= 0 || largest < 1 { break }
-
-            var end = start
-            var sum = 0.0
-            var worst = Double.infinity
-            while end < nodes.count {
-                let area = Double(nodes[end].size) * scale
-                if area <= 0 { break }
-                let total = sum + area
-                let ratio = max(side * side * largest / (total * total), total * total / (side * side * area))
-                if ratio > worst { break }
-                worst = ratio
-                sum = total
-                end += 1
-            }
-
-            let thickness = CGFloat(sum / side)
-            let column = free.width >= free.height
-            var offset: CGFloat = 0
-            for node in nodes[start..<end] {
-                let length = CGFloat(Double(node.size) * scale) / thickness
-                let tileRect = column
-                    ? CGRect(x: free.minX, y: free.minY + offset, width: thickness, height: length)
-                    : CGRect(x: free.minX + offset, y: free.minY, width: length, height: thickness)
-                result.append(Tile(node: node, rect: tileRect))
-                offset += length
-            }
-            if column {
-                free.origin.x += thickness
-                free.size.width = max(0, free.width - thickness)
-            } else {
-                free.origin.y += thickness
-                free.size.height = max(0, free.height - thickness)
-            }
-            start = end
-        }
-        return result
-    }
-}
-
 struct TreemapView: View {
     let model: AppModel
+    /// Alle Dateien. Bleibt auch bei gewählter Dateiart erhalten, denn von hier starten die Kacheln.
+    @State private var overview = TreemapLayout()
+    /// Was gerade gezeigt wird: alles oder nur eine Dateiart.
     @State private var layout = TreemapLayout()
+    @State private var scene = TileScene()
+    /// Zählt mit jedem Übergang um eins hoch und wird dabei animiert.
+    @State private var phase = 0.0
+    @State private var shownKey: LayoutKey?
     @State private var hovered: FileNode?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct LayoutKey: Equatable {
         let size: CGSize
         let root: ObjectIdentifier?
         let revision: Int
+        var kind: String?
     }
 
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { proxy in
                 ZStack {
-                    TilesCanvas(tiles: layout.tiles, colors: model.kindColors,
-                                highlightedKind: model.highlightedKind, revision: model.revision)
-                    markers
+                    TileSceneView(scene: scene, colors: model.kindColors, phase: phase)
+                    // Während des Übergangs stünde der Rahmen schon am Ziel, wo die Kachel erst ankommt.
+                    if scene.movers.isEmpty { markers }
+                    if model.highlightedKind != nil && layout.tiles.isEmpty {
+                        Text("Keine passenden Dateien in diesem Ordner.").foregroundStyle(.secondary)
+                    }
                 }
                 .contentShape(Rectangle())
                 .onContinuousHover { phase in
@@ -110,14 +40,9 @@ struct TreemapView: View {
                 .contextMenu {
                     if let node = hovered ?? model.selection { NodeMenu(model: model, node: node) }
                 }
-                .task(id: LayoutKey(size: proxy.size, root: model.zoomRoot?.id, revision: model.revision)) {
-                    hovered = nil
-                    if let root = model.zoomRoot {
-                        layout = TreemapLayout.make(root: root, in: CGRect(origin: .zero, size: proxy.size),
-                                                    openedPackages: model.openedPackages)
-                    } else {
-                        layout = TreemapLayout()
-                    }
+                .task(id: LayoutKey(size: proxy.size, root: model.zoomRoot?.id, revision: model.revision,
+                                    kind: model.highlightedKind)) {
+                    update(size: proxy.size)
                 }
             }
             .accessibilityElement()
@@ -125,6 +50,67 @@ struct TreemapView: View {
 
             Divider()
             statusLine
+        }
+    }
+
+    private func update(size: CGSize) {
+        hovered = nil
+        let key = LayoutKey(size: size, root: model.zoomRoot?.id, revision: model.revision, kind: model.highlightedKind)
+        let bounds = CGRect(origin: .zero, size: size)
+        var previous = shownKey
+        previous?.kind = key.kind
+        // Nur ein Wechsel der Dateiart wird animiert, nicht das Ziehen am Fenster oder ein anderer Ordner.
+        let onlyKindChanged = previous == key && shownKey != key
+        shownKey = key
+
+        guard let root = model.zoomRoot else {
+            overview = TreemapLayout()
+            layout = overview
+            scene = TileScene()
+            return
+        }
+        if !onlyKindChanged {
+            overview = TreemapLayout.make(root: root, in: bounds, openedPackages: model.openedPackages)
+        }
+        let old = layout
+        if let kind = key.kind {
+            layout = TreemapLayout.make(root: root, kind: kind, in: bounds, openedPackages: model.openedPackages)
+        } else {
+            layout = overview
+        }
+
+        let layer = TileLayer(tiles: layout.tiles, isFiltered: key.kind != nil)
+        guard onlyKindChanged, let from = scene.layers.last else {
+            scene = TileScene(layers: [layer], start: phase)
+            return
+        }
+
+        var movers: [Mover] = []
+        if !reduceMotion {
+            // Von einer Dateiart zur nächsten: Die alten Kacheln kehren heim, während die neuen wachsen.
+            let switching = from.isFiltered && layer.isFiltered
+            if from.isFiltered {
+                movers += old.tiles.prefix(Mover.limit).compactMap { tile in
+                    overview.nearestFrame(of: tile.node).map {
+                        Mover(node: tile.node, from: tile.rect, to: $0, fades: switching)
+                    }
+                }
+            }
+            if layer.isFiltered {
+                movers += layout.tiles.prefix(Mover.limit).compactMap { tile in
+                    overview.nearestFrame(of: tile.node).map {
+                        Mover(node: tile.node, from: $0, to: tile.rect, fades: false)
+                    }
+                }
+            }
+        }
+        let next = TileScene(layers: [from, layer], movers: movers, start: phase)
+        scene = next
+        withAnimation(.easeInOut(duration: reduceMotion ? 0.25 : 0.55)) {
+            phase += 1
+        } completion: {
+            // Nur aufräumen, wenn inzwischen kein neuer Übergang läuft.
+            if scene.start == next.start { scene = TileScene(layers: [layer], start: phase) }
         }
     }
 
@@ -143,16 +129,28 @@ struct TreemapView: View {
     }
 
     private var statusLine: some View {
-        let node = hovered ?? model.selection ?? model.zoomRoot
+        let kind = model.kinds.first { $0.id == model.highlightedKind }
+        let node = hovered ?? model.selection
         return HStack {
-            Text(node?.url.path ?? "").lineLimit(1).truncationMode(.middle)
+            if let kind, node == nil {
+                Text("Nur \(kind.label)").lineLimit(1)
+            } else {
+                Text((node ?? model.zoomRoot)?.url.path ?? "").lineLimit(1).truncationMode(.middle)
+            }
             Spacer()
-            Text(node?.size.byteText ?? "").monospacedDigit()
+            Text((node?.size ?? (kind == nil ? model.zoomRoot?.size : layout.total))?.byteText ?? "").monospacedDigit()
+            if kind != nil {
+                // Als Abbrechen-Taste wirkt Esc im ganzen Fenster.
+                Button("Alle anzeigen") { model.highlightedKind = nil }
+                    .buttonStyle(.link)
+                    .keyboardShortcut(.cancelAction)
+            }
         }
         .font(.callout)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        // Feste Höhe, damit die Kachelansicht beim Filtern gleich groß bleibt.
+        .frame(height: 28)
     }
 
     /// Doppelklick: eine Ebene tiefer in Richtung der angeklickten Datei.
@@ -162,32 +160,5 @@ struct TreemapView: View {
         guard let index = chain.firstIndex(where: { $0 === root }), index > 0 else { return }
         let child = chain[index - 1]
         if model.showsContents(child) { model.zoom(to: child) }
-    }
-}
-
-/// Eigene Ansicht, damit beim Überfahren mit der Maus nicht alle Kacheln neu gezeichnet werden.
-private struct TilesCanvas: View {
-    let tiles: [Tile]
-    let colors: [String: Color]
-    let highlightedKind: String?
-    let revision: Int
-
-    var body: some View {
-        Canvas { context, _ in
-            for tile in tiles {
-                let isFolder = tile.node.isDirectory && !tile.node.isPackage
-                var color = isFolder ? Color.gray : (colors[tile.node.kindKey] ?? .gray)
-                if let highlightedKind, isFolder || tile.node.kindKey != highlightedKind {
-                    color = Color.gray.opacity(0.25)
-                }
-                let path = Path(tile.rect)
-                context.fill(path, with: .color(color))
-                // Leichte Wölbung, damit sich benachbarte Kacheln gleicher Farbe abheben.
-                context.fill(path, with: .linearGradient(
-                    Gradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.4)]),
-                    startPoint: CGPoint(x: tile.rect.minX, y: tile.rect.minY),
-                    endPoint: CGPoint(x: tile.rect.maxX, y: tile.rect.maxY)))
-            }
-        }
     }
 }

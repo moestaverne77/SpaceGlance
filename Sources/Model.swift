@@ -23,7 +23,9 @@ final class AppModel {
     private(set) var openedPackages: Set<ObjectIdentifier> = []
     private(set) var kinds: [FileKind] = []
     private(set) var kindColors: [String: Color] = [:]
-    var highlightedKind: String?
+    /// Die Kachelansicht zeigt nur diese Dateiart.
+    var highlightedKind: String? { didSet { if highlightedKind != oldValue { kindChosenAt = .now } } }
+    @ObservationIgnored private var kindChosenAt = Date.distantPast
     private(set) var progress: ScanProgress?
     private(set) var unreadable = 0
     /// Laut macOS belegter Platz, wenn ein ganzes Laufwerk eingelesen wird.
@@ -286,6 +288,15 @@ final class AppModel {
 
     // MARK: Dateiarten
 
+    /// Wählt eine Dateiart oder hebt die Wahl wieder auf.
+    func toggleKind(_ id: String) { highlightedKind = highlightedKind == id ? nil : id }
+
+    /// Klick in der Liste. Hat die Liste die Zeile mit demselben Klick schon ausgewählt, bleibt es dabei.
+    func clickKind(_ id: String) {
+        if highlightedKind == id, Date.now.timeIntervalSince(kindChosenAt) < 0.4 { return }
+        toggleKind(id)
+    }
+
     private static let palette: [Color] = [.blue, .orange, .green, .pink, .purple, .yellow, .teal, .red, .indigo, .mint, .brown, .cyan]
 
     private func updateKinds() {
@@ -294,6 +305,8 @@ final class AppModel {
             FileKind(id: entry.key, label: Self.label(for: entry.key), size: entry.value.size, count: entry.value.count,
                      color: index < Self.palette.count ? Self.palette[index] : .gray)
         }
+        // Wurde die letzte Datei der gewählten Art gelöscht, wieder alles zeigen.
+        if let highlightedKind, kindTotals[highlightedKind]?.count ?? 0 <= 0 { self.highlightedKind = nil }
         kindColors = Dictionary(uniqueKeysWithValues: kinds.map { ($0.id, $0.color) })
         revision += 1
     }

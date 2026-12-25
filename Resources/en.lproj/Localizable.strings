@@ -77,7 +77,7 @@
 "Keine Verbindung zu GitHub (%@)." = "No connection to GitHub (%@).";
 "Keine gültige Antwort von GitHub." = "No valid response from GitHub.";
 "Keine weiteren Dateien gefunden." = "No other files found.";
-"Klicke rechts auf eine Dateiart, um sie hervorzuheben. Die Esc-Taste hebt das wieder auf." = "Click a file type on the right to highlight it. Press Esc to clear.";
+"Klicke rechts auf eine Dateiart, um nur ihre Dateien zu sehen. Ein zweiter Klick oder die Esc-Taste zeigt wieder alles." = "Click a file type on the right to see only its files. Click again or press Esc to show everything.";
 "Laut macOS belegt: %@" = "Used according to macOS: %@";
 "Legst du eine App in den Papierkorb, zeigt SpaceGlance ihre zugehörigen Dateien zum Abhaken." = "When you move an app to the Trash, SpaceGlance lists its related files for you to select.";
 "Löschen" = "Deleting";
@@ -162,3 +162,6 @@
 "Verfügbar" = "Available";
 "%@ von %@ verwendet" = "%@ of %@ used";
 "Der Balken unten links zeigt, wie voll das Volume ist. Löschbarer Speicher zählt dabei als verfügbar, wie in den Systemeinstellungen." = "The bar at the bottom left shows how full the volume is. Purgeable space counts as available, as in System Settings.";
+"Alle anzeigen" = "Show All";
+"Nur %@" = "Only %@";
+"Keine passenden Dateien in diesem Ordner." = "No matching files in this folder.";

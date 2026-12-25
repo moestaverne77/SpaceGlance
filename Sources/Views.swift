@@ -343,6 +343,9 @@ struct KindsView: View {
                         Spacer()
                         Text(kind.size.byteText).monospacedDigit().foregroundStyle(.secondary)
                     }
+                    .contentShape(Rectangle())
+                    // Ein zweiter Klick hebt die Auswahl auf, das kann die Liste nicht von selbst.
+                    .simultaneousGesture(TapGesture().onEnded { model.clickKind(kind.id) })
                     .help(kind.label)
                     .tag(kind.id)
                     .accessibilityElement(children: .combine)

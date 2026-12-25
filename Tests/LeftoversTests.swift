@@ -48,6 +48,7 @@ struct LeftoversTests {
         expect(!Leftovers.isTeamEntry(entry: "AB12CD34EF.EditorShared", teamID: nil))
 
         failed += cleanupTests()
+        failed += treemapTests()
 
         expect(Installer.isNewer("1.10.0", than: "1.9.3"))
         expect(!Installer.isNewer("v1.1", than: "1.1.0"))

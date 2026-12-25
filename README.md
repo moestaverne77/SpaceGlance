@@ -20,7 +20,7 @@ Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugrif
 
 - **Kachelansicht:** Jede Kachel ist eine Datei oder ein Paket, ihre Fläche entspricht dem belegten Platz. Ein Doppelklick vergrößert den Ordner.
 - **Ordnerliste:** Alle Ordner nach Größe sortiert und mit der Kachelansicht verknüpft.
-- **Dateiarten:** Größe und Anzahl je Dateiart. Ein Klick hebt sie in der Kachelansicht hervor.
+- **Dateiarten:** Größe und Anzahl je Dateiart. Ein Klick zeigt nur ihre Dateien, vergrößert auf die ganze Fläche.
 - **Speicherbalken:** Zeigt unten links, wie voll das Volume ist und welche Dateiarten es füllen. Löschbarer Speicher zählt als verfügbar, wie in den Systemeinstellungen.
 - **Pakete als ein Objekt:** Apps, Fotomediathek und virtuelle Maschinen erscheinen als Ganzes. Ihr Inhalt lässt sich ansehen, ist aber vor dem Löschen geschützt.
 - **Ehrlich gezählt:** Mehrfach verknüpfte Dateien und APFS-Kopien zählen nur einmal.

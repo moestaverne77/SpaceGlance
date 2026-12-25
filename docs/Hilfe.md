@@ -17,7 +17,7 @@ Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drüc
 - Klick wählt aus, Doppelklick vergrößert, ⌘↑ geht eine Ebene höher.
 - Der Balken unten links zeigt die Belegung des Volumes. Löschbarer Speicher zählt als verfügbar.
 - Leertaste in der Ordnerliste: Vorschau.
-- Klick auf eine Dateiart rechts hebt sie hervor, Esc hebt das auf.
+- Klick auf eine Dateiart rechts zeigt nur ihre Dateien, vergrößert auf die ganze Fläche. Ein zweiter Klick oder Esc zeigt wieder alles.
 
 ## Löschen und aufräumen
 - Alles geht in den Papierkorb. Der Platz wird erst beim Leeren frei.
