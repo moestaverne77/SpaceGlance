@@ -27,7 +27,7 @@ Choose a drive or folder, drag a folder into the window, or press ⌘O. Press �
 - For files owned by the administrator, the Finder asks for your password.
 - **Apps:** related files are listed. Check unselected matches yourself.
 - **Clean Up (⇧⌘A):** typical space hogs, nothing is preselected. Emptying the Trash and deleting local Time Machine snapshots are permanent.
-- **Duplicates (⇧⌘D):** files of 1 MB or more with exactly the same content. At least one file per group is kept. In synced folders such as iCloud Drive, a deleted file also disappears from other devices.
+- **Duplicates (⇧⌘D):** files of 1 MB or more with exactly the same content. At least one file per group is kept. In synced folders such as iCloud Drive, a deleted file also disappears from other devices. Be careful with folders managed by a program, such as games: it often needs its files exactly where they are.
 - **Photos:** right-click an original in the library, then choose Show in Photos or Delete in Photos. With iCloud Photos, it disappears from all devices. Space is freed when you empty Recently Deleted in Photos. The Clean Up window shows how much is there. Deleting only works in the System Photo Library.
 - **Packages** (apps, Photos library, virtual machines) are one item. SpaceGlance itself never deletes anything inside them.
 

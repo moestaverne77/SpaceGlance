@@ -47,6 +47,8 @@ Das Fenster *Aufräumen* (⇧⌘A) sammelt typische Platzfresser. Nichts ist vor
 
 ### Dubletten finden
 
+![Dubletten-Fenster mit Gruppen gleicher Dateien](docs/dubletten.png)
+
 Das Fenster *Dubletten* (⇧⌘D) findet Dateien ab 1 MB mit genau gleichem Inhalt, auch wenn sie anders heißen. Die Gruppen mit der größten Einsparung stehen oben. Nichts ist vorausgewählt, und von jeder Gruppe bleibt mindestens eine Datei erhalten. Programme, Systemordner, versteckte Ordner und Pakete werden nicht durchsucht.
 
 ### Apps vollständig entfernen
