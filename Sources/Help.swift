@@ -32,20 +32,26 @@ struct HelpTopic: Identifiable {
             String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen."),
             String(localized: "Unten steht, wie viel in Fotos unter „Zuletzt gelöscht“ noch Platz belegt. Leeren kannst du das Album nur in Fotos selbst.")
         ]),
-        HelpTopic(id: 4, title: String(localized: "Apps entfernen"), symbol: "app.badge.checkmark", paragraphs: [
+        HelpTopic(id: 4, title: String(localized: "Dubletten"), symbol: "doc.on.doc", paragraphs: [
+            String(localized: "Das Fenster „Dubletten“ (⇧⌘D) findet Dateien mit genau gleichem Inhalt, auch wenn sie anders heißen. Durchsucht wird, was du zuletzt eingelesen hast."),
+            String(localized: "Nichts ist vorausgewählt, und von jeder Gruppe bleibt mindestens eine Datei erhalten. Die anderen kommen in den Papierkorb."),
+            String(localized: "Bei Ordnern, die mit iCloud oder anderen Diensten abgeglichen werden, verschwindet eine gelöschte Datei auch auf deinen anderen Geräten."),
+            String(localized: "Doppelte Fotos in der Mediathek findet die Fotos-App selbst im Album „Duplikate“.")
+        ]),
+        HelpTopic(id: 5, title: String(localized: "Apps entfernen"), symbol: "app.badge.checkmark", paragraphs: [
             String(localized: "Legst du eine App in den Papierkorb, zeigt SpaceGlance ihre zugehörigen Dateien zum Abhaken."),
             String(localized: "Vorausgewählt ist nur, was eindeutig zur App gehört. Treffer mit gleichem Namen oder vom selben Hersteller prüfe bitte selbst.")
         ]),
-        HelpTopic(id: 5, title: String(localized: "Pakete"), symbol: "shippingbox", paragraphs: [
+        HelpTopic(id: 6, title: String(localized: "Pakete"), symbol: "shippingbox", paragraphs: [
             String(localized: "Apps, die Fotomediathek und virtuelle Maschinen erscheinen als ein Objekt."),
             String(localized: "Über „Paketinhalt anzeigen“ im Kontextmenü kannst du hineinschauen. Gelöscht wird darin nichts.")
         ]),
-        HelpTopic(id: 6, title: String(localized: "Berechtigungen"), symbol: "lock", paragraphs: [
+        HelpTopic(id: 7, title: String(localized: "Berechtigungen"), symbol: "lock", paragraphs: [
             String(localized: "Aktiviere SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, damit alle Ordner mitgezählt werden."),
             String(localized: "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf."),
             String(localized: "Für „In Fotos zeigen“ und „In Fotos löschen“ fragt macOS beim ersten Mal, ob SpaceGlance Fotos steuern und auf deine Fotos zugreifen darf.")
         ]),
-        HelpTopic(id: 7, title: String(localized: "Updates und Sprache"), symbol: "gearshape", paragraphs: [
+        HelpTopic(id: 8, title: String(localized: "Updates und Sprache"), symbol: "gearshape", paragraphs: [
             String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird."),
             String(localized: "Eine neue Version installiert SpaceGlance erst nach deiner Bestätigung und nur, wenn Signatur und Notarisierung stimmen.")
         ])

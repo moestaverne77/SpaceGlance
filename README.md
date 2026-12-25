@@ -1,6 +1,6 @@
 # SpaceGlance
 
-*See at a glance what is filling up your Mac: treemap, folder list, file types, clean-up, app removal and Photos support. German and English. [Download](https://github.com/moestaverne77/SpaceGlance/releases/latest) · [Manual](docs/Help.md)*
+*See at a glance what is filling up your Mac: treemap, folder list, file types, clean-up, duplicates, app removal and Photos support. German and English. [Download](https://github.com/moestaverne77/SpaceGlance/releases/latest) · [Manual](docs/Help.md)*
 
 Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansicht, Ordnerliste und Übersicht nach Dateiarten.
 
@@ -42,6 +42,10 @@ Das Fenster *Aufräumen* (⇧⌘A) sammelt typische Platzfresser. Nichts ist vor
 - **Papierkorb:** Größe ansehen und leeren.
 - **Zuletzt gelöscht in Fotos:** Zeigt, wie viel dort noch Platz belegt, und öffnet die Mediathek.
 
+### Dubletten finden
+
+Das Fenster *Dubletten* (⇧⌘D) findet Dateien ab 1 MB mit genau gleichem Inhalt, auch wenn sie anders heißen. Die Gruppen mit der größten Einsparung stehen oben. Nichts ist vorausgewählt, und von jeder Gruppe bleibt mindestens eine Datei erhalten. Programme, Systemordner, versteckte Ordner und Pakete werden nicht durchsucht.
+
 ### Apps vollständig entfernen
 
 ![Zugehörige Dateien beim Löschen einer App](docs/app-entfernen.png)
@@ -65,6 +69,7 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 
 - **See what uses space:** treemap, folder list sorted by size, file types with colors, and a storage bar for the whole volume.
 - **Clean Up (⇧⌘A):** local Time Machine snapshots, installer files, Xcode build data, caches, logs, device backups, and the Trash. Nothing is preselected.
+- **Find duplicates (⇧⌘D):** files with exactly the same content, even if renamed. At least one file per group is always kept.
 - **Remove apps completely:** lists related settings, caches, containers, and crash reports. Only clear matches are preselected.
 - **Safe by design:** files go to the Trash, and package contents are protected from deletion.
 - **Photos:** show or delete single items through the Photos app, and see how much is in Recently Deleted.

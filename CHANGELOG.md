@@ -1,5 +1,12 @@
 # Versionsverlauf / Changelog
 
+## 1.3.0
+### Deutsch
+- Dubletten finden: Dateien mit genau gleichem Inhalt, auch wenn sie anders heißen
+
+### English
+- Find duplicates: files with exactly the same content, even if their names differ
+
 ## 1.2.0
 ### Deutsch
 - Klick auf eine Dateiart zeigt nur ihre Dateien, mit fließendem Übergang

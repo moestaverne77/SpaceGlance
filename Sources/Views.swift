@@ -6,7 +6,6 @@ struct ContentView: View {
     @Bindable var model: AppModel
     @State private var showKinds = true
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
         NavigationSplitView {
@@ -67,14 +66,7 @@ struct ContentView: View {
         } message: {
             Text("Der Platz wird erst frei, wenn du in Fotos das Album „Zuletzt gelöscht“ leerst.")
         }
-        // Nur im aktiven Fenster melden: Fehler aus "Aufräumen" erscheinen dort.
-        .alert("Das hat nicht geklappt",
-               isPresented: Binding(get: { activeState == .key && model.errorMessage != nil },
-                                    set: { if !$0 && activeState == .key { model.errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(model.errorMessage ?? "")
-        }
+        .errorAlert(model)
     }
 
     private var subtitle: String {
@@ -138,6 +130,8 @@ struct ContentView: View {
                 .help("Neu einlesen")
             Button("Aufräumen", systemImage: "sparkles") { openWindow(id: "cleanup") }
                 .help("Aufräumen: typische Platzfresser finden")
+            Button("Dubletten", systemImage: "doc.on.doc") { openWindow(id: "duplicates") }
+                .help("Dubletten: Dateien mit gleichem Inhalt finden")
             Button("Übersicht", systemImage: "eye") { model.previewURL = model.selection?.url }
                 .disabled(model.selection == nil)
                 .help("Übersicht (Quick Look)")

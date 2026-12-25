@@ -3,7 +3,6 @@ import SwiftUI
 struct CleanupView: View {
     let model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.controlActiveState) private var activeState
     @State private var items: [Cleanup.Item]?
     @State private var trashSize: Int64 = 0
     @State private var chosen: Set<URL> = []
@@ -115,14 +114,7 @@ struct CleanupView: View {
         } message: {
             Text("Dateistände, die nur in diesen Schnappschüssen liegen, lassen sich danach nicht wiederherstellen. Backups auf einer Time-Machine-Festplatte bleiben erhalten.")
         }
-        // Fehler hier zeigen, sonst läge die Meldung hinter diesem Fenster.
-        .alert("Das hat nicht geklappt",
-               isPresented: Binding(get: { activeState == .key && model.errorMessage != nil },
-                                    set: { if !$0 && activeState == .key { model.errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(model.errorMessage ?? "")
-        }
+        .errorAlert(model)
     }
 
     private var snapshotSection: some View {

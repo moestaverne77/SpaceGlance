@@ -21,6 +21,10 @@ struct SpaceGlanceApp: App {
             .defaultSize(width: 760, height: 600)
             .windowResizability(.contentMinSize)
 
+        Window("Dubletten", id: "duplicates") { DuplicatesView(model: model) }
+            .defaultSize(width: 820, height: 620)
+            .windowResizability(.contentMinSize)
+
         Window("Software-Update", id: "update") { UpdateView() }
             .windowResizability(.contentSize)
     }
@@ -54,6 +58,8 @@ struct AppCommands: Commands {
         CommandGroup(after: .newItem) {
             Button("Aufräumen …") { openWindow(id: "cleanup") }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
+            Button("Dubletten suchen …") { openWindow(id: "duplicates") }
+                .keyboardShortcut("d", modifiers: [.command, .shift])
         }
 
         CommandMenu("Objekt") {
