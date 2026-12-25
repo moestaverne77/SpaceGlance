@@ -186,3 +186,7 @@
 "Ausblenden" = "Hide";
 "Zuletzt gelöscht in „%@“: %@, Anzahl: %@" = "Recently Deleted in “%@”: %@, items: %@";
 "Gezählt sind die Originale auf diesem Mac. Bilder, die nur in iCloud liegen, belegen hier keinen Platz." = "Counts originals on this Mac. Items stored only in iCloud use no space here.";
+"Bei Paketen wie der Fotomediathek erscheinen dabei die einzelnen Dateien darin." = "For packages such as the Photos library, this shows the individual files inside.";
+"Unten steht, wie viel in Fotos unter „Zuletzt gelöscht“ noch Platz belegt. Leeren kannst du das Album nur in Fotos selbst." = "At the bottom you see how much space Recently Deleted in Photos still uses. You can only empty that album in Photos itself.";
+"Mit „In Fotos zeigen“ springst du zum Bild in der Fotos-App. Mit iCloud-Fotos verschwindet ein gelöschtes Foto auf allen deinen Geräten." = "Show in Photos takes you to the item in the Photos app. With iCloud Photos, a deleted photo disappears from all your devices.";
+"Für „In Fotos zeigen“ und „In Fotos löschen“ fragt macOS beim ersten Mal, ob SpaceGlance Fotos steuern und auf deine Fotos zugreifen darf." = "The first time you use Show in Photos or Delete in Photos, macOS asks whether SpaceGlance may control Photos and access your photos.";

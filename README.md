@@ -1,6 +1,6 @@
 # SpaceGlance
 
-*See at a glance what is filling up your Mac: treemap, folder list, file types, clean-up and app removal. German and English. [Download](https://github.com/moestaverne77/SpaceGlance/releases/latest) · [Manual](docs/Help.md)*
+*See at a glance what is filling up your Mac: treemap, folder list, file types, clean-up, app removal and Photos support. German and English. [Download](https://github.com/moestaverne77/SpaceGlance/releases/latest) · [Manual](docs/Help.md)*
 
 Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansicht, Ordnerliste und Übersicht nach Dateiarten.
 
@@ -12,7 +12,9 @@ Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansich
 
 Voraussetzung: macOS 27.
 
-Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Einzige Netzwerkverbindung ist die Updatesuche auf GitHub, die du in den Einstellungen abschalten kannst.
+Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Ins Netz geht SpaceGlance nur, um auf GitHub nach Updates zu suchen und sie nach deiner Bestätigung zu laden. Die Suche beim Start kannst du in den Einstellungen abschalten.
+
+Für die Anzeige von „Zuletzt gelöscht“ liest SpaceGlance eine kurzlebige Kopie der Fotos-Datenbank. Den Zugriff auf deine Fotos erfragt macOS erst, wenn du ein Foto löschen willst.
 
 ## Funktionen
 

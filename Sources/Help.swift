@@ -17,17 +17,20 @@ struct HelpTopic: Identifiable {
             String(localized: "Ein Klick wählt aus, ein Doppelklick vergrößert den Ordner. Mit ⌘↑ gehst du eine Ebene höher."),
             String(localized: "Der Balken unten links zeigt, wie voll das Volume ist. Löschbarer Speicher zählt dabei als verfügbar, wie in den Systemeinstellungen."),
             String(localized: "In der Ordnerliste zeigt die Leertaste eine Vorschau."),
-            String(localized: "Klicke rechts auf eine Dateiart, um nur ihre Dateien zu sehen. Ein zweiter Klick oder die Esc-Taste zeigt wieder alles.")
+            String(localized: "Klicke rechts auf eine Dateiart, um nur ihre Dateien zu sehen. Ein zweiter Klick oder die Esc-Taste zeigt wieder alles."),
+            String(localized: "Bei Paketen wie der Fotomediathek erscheinen dabei die einzelnen Dateien darin.")
         ]),
         HelpTopic(id: 2, title: String(localized: "Löschen"), symbol: "trash", paragraphs: [
             String(localized: "Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst."),
             String(localized: "Einzelne Fotos löschst du im Kontextmenü mit „In Fotos löschen“. Das übernimmt die Fotos-App, damit deine Mediathek heil bleibt. Es geht nur mit Originalen der System-Fotomediathek."),
+            String(localized: "Mit „In Fotos zeigen“ springst du zum Bild in der Fotos-App. Mit iCloud-Fotos verschwindet ein gelöschtes Foto auf allen deinen Geräten."),
             String(localized: "Gehören Dateien dem Administrator, übernimmt der Finder und fragt nach deinem Passwort. SpaceGlance sieht es nie.")
         ]),
         HelpTopic(id: 3, title: String(localized: "Aufräumen"), symbol: "sparkles", paragraphs: [
             String(localized: "Das Fenster „Aufräumen“ (⇧⌘A) zeigt Installationsdateien, Xcode-Zwischendaten, Caches, Protokolle und Geräte-Backups. Nichts ist vorausgewählt."),
             String(localized: "Lokale Time-Machine-Schnappschüsse belegen Platz, der in keinem Ordner erscheint. Du kannst sie dort endgültig löschen."),
-            String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen.")
+            String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen."),
+            String(localized: "Unten steht, wie viel in Fotos unter „Zuletzt gelöscht“ noch Platz belegt. Leeren kannst du das Album nur in Fotos selbst.")
         ]),
         HelpTopic(id: 4, title: String(localized: "Apps entfernen"), symbol: "app.badge.checkmark", paragraphs: [
             String(localized: "Legst du eine App in den Papierkorb, zeigt SpaceGlance ihre zugehörigen Dateien zum Abhaken."),
@@ -39,7 +42,8 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: 6, title: String(localized: "Berechtigungen"), symbol: "lock", paragraphs: [
             String(localized: "Aktiviere SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, damit alle Ordner mitgezählt werden."),
-            String(localized: "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf.")
+            String(localized: "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf."),
+            String(localized: "Für „In Fotos zeigen“ und „In Fotos löschen“ fragt macOS beim ersten Mal, ob SpaceGlance Fotos steuern und auf deine Fotos zugreifen darf.")
         ]),
         HelpTopic(id: 7, title: String(localized: "Updates und Sprache"), symbol: "gearshape", paragraphs: [
             String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird."),
