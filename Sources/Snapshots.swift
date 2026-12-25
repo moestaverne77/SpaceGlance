@@ -25,6 +25,17 @@ enum Snapshots {
         run(["listlocalsnapshots", "/"]).map(parse)
     }
 
+    /// Was macOS bei Bedarf selbst freigibt ("löschbar" im Finder). Schnappschüsse sind nur ein Teil davon;
+    /// ihre einzelne Größe gibt macOS nicht über öffentliche Schnittstellen heraus.
+    static func purgeable(at url: URL = FileManager.default.homeDirectoryForCurrentUser) -> Int64? {
+        let keys: Set<URLResourceKey> = [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
+        guard let values = try? url.resourceValues(forKeys: keys),
+              let free = values.volumeAvailableCapacity,
+              let available = values.volumeAvailableCapacityForImportantUsage else { return nil }
+        let size = available - Int64(free)
+        return size > 0 ? size : nil
+    }
+
     /// Löscht ohne Administratorrechte, was so geht, und gibt den Rest zurück.
     static func delete(_ items: [Item]) -> [Item] {
         for item in items { _ = run(["deletelocalsnapshots", item.id]) }

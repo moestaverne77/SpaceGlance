@@ -150,6 +150,9 @@
 "Keine vorhanden." = "None found.";
 "macOS hat die Liste nicht herausgegeben." = "macOS didn't provide the list.";
 "Lokale Schnappschüsse" = "Local snapshots";
-"Time Machine hält darin frühere Dateistände fest. macOS nennt ihre Größe nicht und löscht sie bei Platzbedarf selbst." = "Time Machine keeps earlier file versions in them. macOS doesn't report their size and deletes them itself when space is needed.";
+"Time Machine hält darin frühere Dateistände fest. macOS löscht sie bei Platzbedarf selbst." = "Time Machine keeps earlier file versions in them. macOS deletes them itself when space is needed.";
 "Alle löschen …" = "Delete All…";
 "Lokale Time-Machine-Schnappschüsse belegen Platz, der in keinem Ordner erscheint. Du kannst sie dort endgültig löschen." = "Local Time Machine snapshots use space that doesn't show up in any folder. You can permanently delete them there.";
+"Löschbarer Speicher insgesamt" = "Total purgeable space";
+"bis zu %@" = "up to %@";
+"macOS nennt keine Größe einzelner Schnappschüsse. Diese Summe kann auch andere löschbare Daten enthalten." = "macOS doesn't report the size of individual snapshots. This total may include other purgeable data.";

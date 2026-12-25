@@ -35,6 +35,7 @@ func cleanupTests() -> Int {
     // Nur zur Ansicht im Protokoll: Was liefert und löscht tmutil hier wirklich?
     if ProcessInfo.processInfo.environment["CI"] != nil {
         let real = Snapshots.list()
+        print("Löschbarer Speicher: \(Snapshots.purgeable().map(String.init) ?? "keine Auskunft")")
         print("Vorhandene Schnappschüsse: \(real?.map(\.id).description ?? "keine Auskunft")")
         print("Ohne Administratorrechte nicht löschbar: \(Snapshots.delete(real ?? []).map(\.id))")
     }

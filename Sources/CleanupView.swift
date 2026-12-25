@@ -10,6 +10,7 @@ struct CleanupView: View {
     @State private var confirmEmpty = false
     /// nil, wenn macOS die Liste nicht herausgibt.
     @State private var snapshots: [Snapshots.Item]?
+    @State private var purgeable: Int64?
     @State private var confirmSnapshots = false
     @State private var deletingSnapshots = false
 
@@ -97,6 +98,14 @@ struct CleanupView: View {
         Section {
             if let snapshots {
                 if snapshots.isEmpty { Text("Keine vorhanden.").foregroundStyle(.secondary) }
+                if !snapshots.isEmpty, let purgeable {
+                    HStack {
+                        Text("Löschbarer Speicher insgesamt")
+                        Spacer()
+                        Text("bis zu \(purgeable.byteText)").monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    .help("macOS nennt keine Größe einzelner Schnappschüsse. Diese Summe kann auch andere löschbare Daten enthalten.")
+                }
                 ForEach(snapshots) { snapshot in
                     Label(snapshot.date.formatted(date: .abbreviated, time: .shortened),
                           systemImage: "clock.arrow.circlepath")
@@ -108,7 +117,7 @@ struct CleanupView: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text("Lokale Schnappschüsse")
-                    Text("Time Machine hält darin frühere Dateistände fest. macOS nennt ihre Größe nicht und löscht sie bei Platzbedarf selbst.")
+                    Text("Time Machine hält darin frühere Dateistände fest. macOS löscht sie bei Platzbedarf selbst.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -154,10 +163,11 @@ struct CleanupView: View {
     }
 
     private func reload() async {
-        let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize(), Snapshots.list()) }.value
+        let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize(), Snapshots.list(), Snapshots.purgeable()) }.value
         items = result.0
         trashSize = result.1
         snapshots = result.2
+        purgeable = result.3
         chosen.formIntersection(result.0.map(\.url))
     }
 }
