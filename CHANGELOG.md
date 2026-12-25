@@ -1,5 +1,12 @@
 # Versionsverlauf / Changelog
 
+## 1.4.0
+### Deutsch
+- Mehrere Fenster gleichzeitig, jedes mit eigenem Ordner oder Volume (⌘N)
+
+### English
+- Several windows at once, each with its own folder or volume (⌘N)
+
 ## 1.3.0
 ### Deutsch
 - Dubletten finden: Dateien mit genau gleichem Inhalt, auch wenn sie anders heißen

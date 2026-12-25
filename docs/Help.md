@@ -10,7 +10,7 @@
 ## Scanning
 ![Scan progress](einlesen.png)
 
-Choose a drive or folder, drag a folder into the window, or press ⌘O. The total is often lower than what macOS reports as used, for example because of snapshots and protected folders.
+Choose a drive or folder, drag a folder into the window, or press ⌘O. Press ⌘N to open more windows for other folders or drives. The total is often lower than what macOS reports as used, for example because of snapshots and protected folders.
 
 ## Exploring
 - Each tile is a file or a package; its area shows the space used.

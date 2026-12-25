@@ -14,7 +14,8 @@ struct FileKind: Identifiable {
 }
 
 @MainActor @Observable
-final class AppModel {
+final class AppModel: Identifiable {
+    nonisolated let id = UUID()
     private(set) var root: FileNode?
     private(set) var zoomRoot: FileNode?
     var selection: FileNode?
@@ -83,7 +84,7 @@ final class AppModel {
         progress = ScanProgress(path: url.path)
         volume = VolumeInfo(containing: url)
         volumeUsed = (try? url.resourceValues(forKeys: [.isVolumeKey]))?.isVolume == true ? volume?.used : nil
-        root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; listedPackages = []; kinds = []; highlightedKind = nil
+        clear()
 
         scanTask = Task {
             let (updates, continuation) = AsyncStream.makeStream(of: ScanProgress.self,
@@ -120,6 +121,17 @@ final class AppModel {
         guard let fresh, fresh.root == volume?.root else { return }
         volume = fresh
         if volumeUsed != nil { volumeUsed = fresh.used }
+    }
+
+    private func clear() {
+        root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; listedPackages = []
+        kinds = []; kindTotals = [:]; highlightedKind = nil; previewURL = nil
+    }
+
+    /// Das Fenster wird geschlossen.
+    func close() {
+        cancelScan()
+        clear()
     }
 
     func cancelScan() { scanTask?.cancel(); progress = nil }
@@ -191,20 +203,14 @@ final class AppModel {
     }
 
     func moveToTrash(_ node: FileNode) {
-        guard mayTrash(node), !trash([node.url]).isEmpty else { return }
-        removeFromTree(node)
+        guard mayTrash(node) else { return }
+        OpenWindows.shared.forget(trash([node.url]))
     }
 
     func remove(app: FileNode?, leftovers: [URL]) {
         if let app, !mayTrash(app) { return }
         let appURL = app?.url
-        for url in trash((appURL.map { [$0] } ?? []) + leftovers, required: appURL) {
-            if url == appURL, let app {
-                removeFromTree(app)
-            } else if let node = node(at: url) {
-                removeFromTree(node)
-            }
-        }
+        OpenWindows.shared.forget(trash((appURL.map { [$0] } ?? []) + leftovers, required: appURL))
     }
 
     /// Endgültig. Der Aufrufer fragt vorher nach.
@@ -272,6 +278,18 @@ final class AppModel {
             node = child
         }
         return node
+    }
+
+    /// Nimmt Gelöschtes aus dem Baum, auch wenn es in einem anderen Fenster gelöscht wurde.
+    func forget(_ urls: [URL]) {
+        for url in urls {
+            guard let root else { return }
+            if root.url.pathComponents.starts(with: url.pathComponents) {
+                clear()         // Der eingelesene Ordner selbst ist weg.
+            } else if let node = node(at: url) {
+                removeFromTree(node)
+            }
+        }
     }
 
     private func removeFromTree(_ node: FileNode) {

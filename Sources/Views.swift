@@ -131,7 +131,7 @@ struct ContentView: View {
                 .help("Neu einlesen")
             Button("Aufräumen", systemImage: "sparkles") { openWindow(id: "cleanup") }
                 .help("Aufräumen: typische Platzfresser finden")
-            Button("Dubletten", systemImage: "doc.on.doc") { openWindow(id: "duplicates") }
+            Button("Dubletten", systemImage: "doc.on.doc") { openWindow(id: "duplicates", value: model.id) }
                 .help("Dubletten: Dateien mit gleichem Inhalt finden")
             Button("Übersicht", systemImage: "eye") { model.previewURL = model.selection?.url }
                 .disabled(model.selection == nil)

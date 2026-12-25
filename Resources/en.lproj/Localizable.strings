@@ -203,7 +203,6 @@
 "Durchsucht wird „%@“. Das kann einige Minuten dauern." = "This searches “%@” and can take a few minutes.";
 "Suche starten" = "Start Search";
 "Lies zuerst im Hauptfenster ein Laufwerk oder einen Ordner ein." = "Scan a drive or folder in the main window first.";
-"Hauptfenster öffnen" = "Open Main Window";
 "Einsparung: %@" = "Savings: %@";
 "%@ kleinere Gruppen ausgeblendet" = "%@ smaller groups hidden";
 "Erstellt" = "Created";
@@ -223,3 +222,6 @@
 "und %@ weitere" = "and %@ more";
 "Diese sperrt macOS auch mit Festplattenvollzugriff." = "macOS keeps these locked even with Full Disk Access.";
 "Mit Festplattenvollzugriff kann SpaceGlance die meisten davon lesen." = "With Full Disk Access, SpaceGlance can read most of them.";
+"Neues Fenster" = "New Window";
+"Das zugehörige Fenster ist geschlossen" = "The related window is closed";
+"Mit ⌘N öffnest du weitere Fenster, zum Beispiel um zwei Ordner oder Laufwerke zu vergleichen." = "Press ⌘N to open more windows, for example to compare two folders or drives.";

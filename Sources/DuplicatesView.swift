@@ -71,7 +71,6 @@ struct DuplicatesView: View {
     @State private var search = DuplicateSearch()
     @State private var previewURL: URL?
     @State private var confirm = false
-    @Environment(\.openWindow) private var openWindow
 
     /// Mehr Gruppen machen die Liste träge. Die größten stehen vorn.
     private static let limit = 500
@@ -86,6 +85,8 @@ struct DuplicatesView: View {
         }
         .padding(20)
         .frame(minWidth: 640, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
+        .navigationTitle("Dubletten")
+        .navigationSubtitle(model.root?.displayName ?? "")
         .quickLookPreview($previewURL)
         .errorAlert(model)
         // Nach einem neuen Einlesen passt das alte Ergebnis nicht mehr.
@@ -127,8 +128,6 @@ struct DuplicatesView: View {
                 Label("Noch nichts eingelesen", systemImage: "doc.on.doc")
             } description: {
                 Text("Lies zuerst im Hauptfenster ein Laufwerk oder einen Ordner ein.")
-            } actions: {
-                Button("Hauptfenster öffnen") { openWindow(id: "main") }
             }
         }
     }

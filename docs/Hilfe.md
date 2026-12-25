@@ -10,7 +10,7 @@
 ## Einlesen
 ![Fortschritt beim Einlesen](einlesen.png)
 
-Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drücke ⌘O. Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner.
+Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drücke ⌘O. Mit ⌘N öffnest du weitere Fenster für andere Ordner oder Laufwerke. Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner.
 
 ## Ansehen
 - Jede Kachel ist eine Datei oder ein Paket, die Fläche entspricht dem belegten Platz.

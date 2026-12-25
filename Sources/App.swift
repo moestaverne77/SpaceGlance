@@ -2,27 +2,24 @@ import SwiftUI
 
 @main
 struct SpaceGlanceApp: App {
-    @State private var model = AppModel()
-
     var body: some Scene {
-        Window("SpaceGlance", id: "main") {
-            ContentView(model: model)
-                .frame(minWidth: 1000, minHeight: 500)
-        }
+        WindowGroup("SpaceGlance", id: "main") { MainWindow() }
         .defaultSize(width: 1200, height: 760)
-        .commands { AppCommands(model: model) }
+        .commands { AppCommands() }
 
         Settings { SettingsView() }
 
         Window("SpaceGlance Hilfe", id: "help") { HelpView() }
             .windowResizability(.contentSize)
 
-        Window("Aufräumen", id: "cleanup") { CleanupView(model: model) }
+        Window("Aufräumen", id: "cleanup") { CleanupWindow() }
             .defaultSize(width: 760, height: 600)
             .windowResizability(.contentMinSize)
 
-        Window("Dubletten", id: "duplicates") { DuplicatesView(model: model) }
+        WindowGroup("Dubletten", id: "duplicates", for: UUID.self) { DuplicatesWindow(id: $0.wrappedValue) }
             .defaultSize(width: 820, height: 620)
+            // Nach einem Neustart gibt es das zugehörige Hauptfenster nicht mehr.
+            .restorationBehavior(.disabled)
             .windowResizability(.contentMinSize)
 
         Window("Software-Update", id: "update") { UpdateView() }
@@ -31,7 +28,8 @@ struct SpaceGlanceApp: App {
 }
 
 struct AppCommands: Commands {
-    let model: AppModel
+    /// Das Modell des vorderen Hauptfensters. nil, wenn keines vorn ist.
+    @FocusedValue(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
@@ -39,7 +37,8 @@ struct AppCommands: Commands {
 
         CommandGroup(after: .appInfo) {
             Button("Nach Updates suchen …") {
-                openWindow(id: "main")
+                // Das Ergebnis der Suche erscheint in einem Hauptfenster.
+                if model == nil { openWindow(id: "main") }
                 Task {
                     await UpdateChecker.shared.check(manual: true)
                     if UpdateChecker.shared.available != nil { openWindow(id: "update") }
@@ -48,46 +47,52 @@ struct AppCommands: Commands {
         }
 
         CommandGroup(replacing: .newItem) {
-            Button("Ordner öffnen …") { openWindow(id: "main"); model.showFolderPicker = true }
+            Button("Neues Fenster") { openWindow(id: "main") }
+                .keyboardShortcut("n")
+            Button("Ordner öffnen …") {
+                // Ein neues Fenster zeigt die Startseite mit derselben Auswahl.
+                if let model { model.showFolderPicker = true } else { openWindow(id: "main") }
+            }
                 .keyboardShortcut("o")
-            Button("Neu einlesen") { model.rescan() }
+            Button("Neu einlesen") { model?.rescan() }
                 .keyboardShortcut("r")
-                .disabled(model.root == nil)
+                .disabled(model?.root == nil)
         }
 
         CommandGroup(after: .newItem) {
             Button("Aufräumen …") { openWindow(id: "cleanup") }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
-            Button("Dubletten suchen …") { openWindow(id: "duplicates") }
+            Button("Dubletten suchen …") { if let model { openWindow(id: "duplicates", value: model.id) } }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
+                .disabled(model == nil)
         }
 
         CommandMenu("Objekt") {
-            Button("Übersicht") { model.previewURL = model.selection?.url }
+            Button("Übersicht") { model?.previewURL = model?.selection?.url }
                 .keyboardShortcut("y")
-                .disabled(model.selection == nil)
-            Button("Im Finder zeigen") { if let node = model.selection { model.reveal(node) } }
+                .disabled(model?.selection == nil)
+            Button("Im Finder zeigen") { if let model, let node = model.selection { model.reveal(node) } }
                 .keyboardShortcut("r", modifiers: [.command, .option])
-                .disabled(model.selection == nil)
-            Button("Pfad kopieren") { if let node = model.selection { model.copyPath(node) } }
+                .disabled(model?.selection == nil)
+            Button("Pfad kopieren") { if let model, let node = model.selection { model.copyPath(node) } }
                 .keyboardShortcut("c", modifiers: [.command, .option])
-                .disabled(model.selection == nil)
+                .disabled(model?.selection == nil)
             Divider()
-            Button("Vergrößern") { model.zoomIn() }
+            Button("Vergrößern") { model?.zoomIn() }
                 .keyboardShortcut(.downArrow)
-                .disabled(!model.canZoomIn)
-            Button("Eine Ebene höher") { model.zoomOut() }
+                .disabled(model?.canZoomIn != true)
+            Button("Eine Ebene höher") { model?.zoomOut() }
                 .keyboardShortcut(.upArrow)
-                .disabled(!model.canZoomOut)
+                .disabled(model?.canZoomOut != true)
             Divider()
-            Button("In den Papierkorb legen …") { model.requestTrash(model.selection) }
+            Button("In den Papierkorb legen …") { model?.requestTrash(model?.selection) }
                 .keyboardShortcut(.delete)
-                .disabled(!model.canTrash)
+                .disabled(model?.canTrash != true)
             Divider()
-            let photo = model.selection.flatMap(PhotoLibrary.photo(for:))
-            Button("In Fotos zeigen") { if let photo { model.showInPhotos(photo) } }
+            let photo = (model?.selection).flatMap(PhotoLibrary.photo(for:))
+            Button("In Fotos zeigen") { if let photo { model?.showInPhotos(photo) } }
                 .disabled(photo == nil)
-            Button("In Fotos löschen …") { openWindow(id: "main"); model.photoToDelete = photo }
+            Button("In Fotos löschen …") { model?.photoToDelete = photo }
                 .disabled(photo == nil)
         }
 
