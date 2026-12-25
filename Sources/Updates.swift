@@ -19,7 +19,7 @@ enum UpdateOutcome {
     case failed(String)
 }
 
-/// Sucht auf GitHub nach einer neueren Version. Es wird nichts installiert: Bei einer neuen Version bietet die App den Download an.
+/// Sucht auf GitHub nach einer neueren Version. Installiert wird erst nach Bestätigung, siehe `Installer`.
 @MainActor
 final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
@@ -170,6 +170,10 @@ struct UpdateView: View {
         }
         .padding(20)
         .frame(width: 520, height: 420)
+        // Auch beim Schließen über den roten Knopf zurücksetzen, damit die nächste Suche das Fenster wieder öffnet.
+        .onDisappear {
+            if updates.stage != .installing { updates.stage = .idle; updates.pending = nil }
+        }
     }
 
     @ViewBuilder private func actions(_ info: UpdateInfo) -> some View {
