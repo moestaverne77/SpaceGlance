@@ -74,7 +74,7 @@ struct TreemapView: View {
         }
         let old = layout
         if let kind = key.kind {
-            layout = TreemapLayout.make(root: root, kind: kind, in: bounds, openedPackages: model.openedPackages)
+            layout = TreemapLayout.make(root: root, kind: kind, in: bounds)
         } else {
             layout = overview
         }
@@ -87,17 +87,18 @@ struct TreemapView: View {
 
         var movers: [Mover] = []
         if !reduceMotion {
+            // Pakete bewegen sich als Ganzes, ihr Inhalt erscheint am Ziel.
             // Von einer Dateiart zur nächsten: Die alten Kacheln kehren heim, während die neuen wachsen.
             let switching = from.isFiltered && layer.isFiltered
             if from.isFiltered {
-                movers += old.tiles.prefix(Mover.limit).compactMap { tile in
+                movers += old.groups.prefix(Mover.limit).compactMap { tile in
                     overview.nearestFrame(of: tile.node).map {
                         Mover(node: tile.node, from: tile.rect, to: $0, fades: switching)
                     }
                 }
             }
             if layer.isFiltered {
-                movers += layout.tiles.prefix(Mover.limit).compactMap { tile in
+                movers += layout.groups.prefix(Mover.limit).compactMap { tile in
                     overview.nearestFrame(of: tile.node).map {
                         Mover(node: tile.node, from: $0, to: tile.rect, fades: false)
                     }

@@ -3,9 +3,11 @@
 ## 1.2.0
 ### Deutsch
 - Klick auf eine Dateiart zeigt nur ihre Dateien, mit fließendem Übergang
+- Bei Paketen wie der Fotomediathek siehst du dabei die einzelnen Dateien darin
 
 ### English
 - Click a file type to see only its files, with a smooth transition
+- For packages such as the Photos library, this shows the individual files inside
 
 ## 1.1.0
 ### Deutsch

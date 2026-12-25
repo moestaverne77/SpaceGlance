@@ -17,7 +17,7 @@ Choose a drive or folder, drag a folder into the window, or press ⌘O. The tota
 - Click to select, double-click to zoom in, ⌘↑ to go up one level.
 - The bar at the bottom left shows how full the volume is. Purgeable space counts as available.
 - Press Space in the folder list for a preview.
-- Click a file type on the right to see only its files, enlarged to fill the view. Click again or press Esc to show everything.
+- Click a file type on the right to see only its files, enlarged to fill the view. For packages such as the Photos library, the individual files inside appear. Click again or press Esc to show everything.
 
 ## Deleting and cleaning up
 - Everything goes to the Trash. Space is freed only when you empty it.

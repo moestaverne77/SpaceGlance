@@ -11,6 +11,8 @@ struct TreemapLayout {
     /// Fläche jedes gezeichneten Eintrags, auch der Ordner (für die Auswahlmarkierung).
     var frames: [ObjectIdentifier: CGRect] = [:]
 
+    /// Wenn nur eine Dateiart gezeigt wird: ihre Dateien und Pakete, Pakete als Ganzes. Absteigend nach Größe.
+    var groups: [Tile] = []
     /// Summe der gezeigten Dateiart, wenn nur eine gezeigt wird.
     var total: Int64 = 0
 
@@ -31,28 +33,32 @@ struct TreemapLayout {
 
     static func make(root: FileNode, in bounds: CGRect, openedPackages: Set<ObjectIdentifier>) -> TreemapLayout {
         var layout = TreemapLayout()
-        var stack = [Tile(node: root, rect: bounds)]
-        while let tile = stack.popLast() {
-            layout.frames[tile.node.id] = tile.rect
-            let small = min(tile.rect.width, tile.rect.height) < minSide
-            let open = !tile.node.isPackage || openedPackages.contains(tile.node.id)
-            if tile.node.isDirectory && open && !small && tile.node.size > 0 {
-                stack.append(contentsOf: squarify(tile.node.children, size: tile.node.size, in: tile.rect))
-            } else {
-                layout.tiles.append(tile)
-            }
-        }
+        layout.fill([Tile(node: root, rect: bounds)]) { openedPackages.contains($0.id) }
         return layout
     }
 
+    /// Unterteilt Ordner in ihren Inhalt, Pakete nur, wenn `opens` zustimmt.
+    private mutating func fill(_ start: [Tile], opens: (FileNode) -> Bool) {
+        var stack = start
+        while let tile = stack.popLast() {
+            frames[tile.node.id] = tile.rect
+            let small = min(tile.rect.width, tile.rect.height) < Self.minSide
+            if tile.node.isDirectory && !small && tile.node.size > 0 && (!tile.node.isPackage || opens(tile.node)) {
+                stack.append(contentsOf: Self.squarify(tile.node.children, size: tile.node.size, in: tile.rect))
+            } else {
+                tiles.append(tile)
+            }
+        }
+    }
+
     /// Nur die Dateien einer Art, ohne Ordner dazwischen. Sie füllen zusammen die ganze Fläche.
-    static func make(root: FileNode, kind: String, in bounds: CGRect,
-                     openedPackages: Set<ObjectIdentifier>) -> TreemapLayout {
+    /// Pakete dieser Art zeigen ihre einzelnen Dateien.
+    static func make(root: FileNode, kind: String, in bounds: CGRect) -> TreemapLayout {
         var layout = TreemapLayout()
         var matches: [FileNode] = []
         var stack = [root]
         while let node = stack.popLast() {
-            if node.isDirectory && (!node.isPackage || openedPackages.contains(node.id)) {
+            if node.isDirectory && !node.isPackage {
                 stack.append(contentsOf: node.children)
             } else if node.size > 0 && node.kindKey == kind {
                 matches.append(node)
@@ -63,8 +69,8 @@ struct TreemapLayout {
         let smallest = Double(layout.total) * 9 / max(1, Double(bounds.width * bounds.height))
         let visible = matches.filter { Double($0.size) >= smallest }.sorted { $0.size > $1.size }
         guard !visible.isEmpty else { return layout }
-        layout.tiles = squarify(visible, size: visible.reduce(0) { $0 + $1.size }, in: bounds)
-        for tile in layout.tiles { layout.frames[tile.node.id] = tile.rect }
+        layout.groups = squarify(visible, size: visible.reduce(0) { $0 + $1.size }, in: bounds)
+        layout.fill(layout.groups) { _ in true }
         return layout
     }
 

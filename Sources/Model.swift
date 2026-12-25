@@ -21,6 +21,8 @@ final class AppModel {
     var expanded: Set<ObjectIdentifier> = []
     /// Pakete, deren Inhalt auf Wunsch angezeigt wird.
     private(set) var openedPackages: Set<ObjectIdentifier> = []
+    /// Pakete, die nur in der Ordnerliste offen sind, weil eine Datei darin ausgewählt wurde.
+    private(set) var listedPackages: Set<ObjectIdentifier> = []
     private(set) var kinds: [FileKind] = []
     private(set) var kindColors: [String: Color] = [:]
     /// Die Kachelansicht zeigt nur diese Dateiart.
@@ -56,6 +58,7 @@ final class AppModel {
     }
 
     func togglePackage(_ node: FileNode) {
+        listedPackages.remove(node.id)
         if openedPackages.remove(node.id) != nil {
             expanded.remove(node.id)
             if let selection, selection !== node, selection.isInside(node) { self.selection = node }
@@ -74,7 +77,7 @@ final class AppModel {
         progress = ScanProgress(path: url.path)
         volume = VolumeInfo(containing: url)
         volumeUsed = (try? url.resourceValues(forKeys: [.isVolumeKey]))?.isVolume == true ? volume?.used : nil
-        root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; kinds = []; highlightedKind = nil
+        root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; listedPackages = []; kinds = []; highlightedKind = nil
 
         scanTask = Task {
             let (updates, continuation) = AsyncStream.makeStream(of: ScanProgress.self,
@@ -121,7 +124,9 @@ final class AppModel {
     func select(_ node: FileNode?) {
         selection = node
         guard let node else { return }
-        expanded.formUnion(node.ancestors.map(\.id))
+        let ancestors = node.ancestors
+        expanded.formUnion(ancestors.map(\.id))
+        listedPackages.formUnion(ancestors.filter(\.isPackage).map(\.id))
         if let zoomRoot, !node.isInside(zoomRoot) { self.zoomRoot = root }
     }
 

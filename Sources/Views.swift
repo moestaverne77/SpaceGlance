@@ -255,7 +255,7 @@ struct NodeRow: View {
     private static let limit = 500
 
     var body: some View {
-        if model.showsContents(node) {
+        if model.showsContents(node) || model.listedPackages.contains(node.id) {
             DisclosureGroup(isExpanded: Binding(
                 get: { model.expanded.contains(node.id) },
                 set: { open in

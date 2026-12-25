@@ -16,22 +16,34 @@ func treemapTests() -> Int {
     let large = add("a.dmg", 300, to: folder)
     _ = add("b.DMG", 100, to: folder)
     _ = add("ohne", 200, to: folder)
-    _ = add("innen.dmg", 400, to: app)
+    _ = add("innen.dmg", 300, to: app)
+    _ = add("daten", 100, to: app)
 
     let bounds = CGRect(x: 0, y: 0, width: 200, height: 100)
     var failed = 0
     func expect(_ ok: Bool, line: Int = #line) { if !ok { failed += 1; print("Treemap, Zeile \(line)") } }
 
-    let images = TreemapLayout.make(root: root, kind: "dmg", in: bounds, openedPackages: [])
-    expect(images.tiles.map(\.node.name) == ["a.dmg", "b.DMG"])      // der Inhalt des Pakets zählt nicht dazu
+    let images = TreemapLayout.make(root: root, kind: "dmg", in: bounds)
+    expect(images.groups.map(\.node.name) == ["a.dmg", "b.DMG"])
+    expect(images.tiles.count == 2)      // der Inhalt des Pakets zählt nicht dazu
     expect(images.total == 400)
     expect(abs(images.tiles.reduce(0) { $0 + $1.rect.width * $1.rect.height } - 20_000) < 1)
     let rect = images.frames[large.id] ?? .zero
     expect(abs(rect.width * rect.height - 15_000) < 1)
 
-    expect(TreemapLayout.make(root: root, kind: "", in: bounds, openedPackages: []).tiles.map(\.node.name) == ["ohne"])
-    expect(TreemapLayout.make(root: root, kind: "app", in: bounds, openedPackages: []).tiles.map(\.node.name) == ["Spiel.app"])
-    expect(TreemapLayout.make(root: root, kind: "app", in: bounds, openedPackages: [app.id]).tiles.map(\.node.name) == ["innen.dmg"])
-    expect(TreemapLayout.make(root: root, kind: "xyz", in: bounds, openedPackages: []).tiles.isEmpty)
+    func names(_ kind: String) -> [String] {
+        TreemapLayout.make(root: root, kind: kind, in: bounds).tiles.map(\.node.name)
+    }
+    expect(names("") == ["ohne"])
+    expect(names("xyz").isEmpty)
+
+    // Pakete bewegen sich als Ganzes und zeigen ihre einzelnen Dateien.
+    let apps = TreemapLayout.make(root: root, kind: "app", in: bounds)
+    expect(apps.groups.map(\.node.name) == ["Spiel.app"])
+    expect(Set(apps.tiles.map(\.node.name)) == ["innen.dmg", "daten"])
+    expect(apps.frames[app.id] == bounds)
+
+    let all = TreemapLayout.make(root: root, in: bounds, openedPackages: [])
+    expect(all.tiles.contains { $0.node === app } && !all.tiles.contains { $0.node.name == "innen.dmg" })
     return failed
 }

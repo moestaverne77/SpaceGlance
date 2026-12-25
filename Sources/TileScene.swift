@@ -94,7 +94,8 @@ struct TilesCanvas: View, Equatable {
     }
 
     nonisolated static func draw(_ node: FileNode, in rect: CGRect, colors: [String: Color], context: GraphicsContext) {
-        let isFolder = node.isDirectory && !node.isPackage
+        // Ordner in einem Paket tragen dessen Art und damit auch dessen Farbe.
+        let isFolder = node.isDirectory && !node.isPackage && node.kindKey.isEmpty
         let path = Path(rect)
         context.fill(path, with: .color(isFolder ? .gray : (colors[node.kindKey] ?? .gray)))
         // Leichte Wölbung, damit sich benachbarte Kacheln gleicher Farbe abheben.
