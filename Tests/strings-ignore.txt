@@ -73,3 +73,7 @@ end timeout
 tell application id \"com.apple.Photos\" to spotlight media item id \"%@\"\n
 with timeout of 20 seconds\n
 photoDeletions
+Photos.sqlite
+Pictures
+SELECT ZDIRECTORY, ZFILENAME FROM ZASSET WHERE ZTRASHEDSTATE = 1
+database/Photos.sqlite

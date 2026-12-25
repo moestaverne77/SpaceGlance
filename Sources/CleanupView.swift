@@ -11,6 +11,8 @@ struct CleanupView: View {
     /// nil, wenn macOS die Liste nicht herausgibt.
     @State private var snapshots: [Snapshots.Item]?
     @State private var purgeable: Int64?
+    /// Inhalt von "Zuletzt gelöscht" je Mediathek, nil, wenn sich keine lesen lässt.
+    @State private var photosTrash: [PhotosTrash.Item]?
     @State private var confirmSnapshots = false
     @State private var deletingSnapshots = false
 
@@ -45,7 +47,18 @@ struct CleanupView: View {
                     .disabled(trashSize == 0)
                 Spacer()
             }
-            if model.recentlyDeletedPhotos > 0 {
+            ForEach(photosTrash ?? []) { item in
+                HStack {
+                    Text("Zuletzt gelöscht in „\(item.name)“: \(item.size.byteText), Anzahl: \(item.count.formatted())")
+                        .monospacedDigit()
+                        .help("Gezählt sind die Originale auf diesem Mac. Bilder, die nur in iCloud liegen, belegen hier keinen Platz.")
+                    Button("Fotos öffnen") { NSWorkspace.shared.open(item.library) }
+                        .help("Wähle in Fotos „Zuletzt gelöscht“ und dann „Alle löschen“.")
+                    Spacer()
+                }
+            }
+            // Nur wenn sich die Mediathek nicht lesen lässt: die selbst gezählten Löschungen.
+            if photosTrash == nil && model.recentlyDeletedPhotos > 0 {
                 HStack {
                     Label(model.recentlyDeletedPhotos == 1
                             ? String(localized: "1 Foto liegt noch in „Zuletzt gelöscht“.")
@@ -75,6 +88,10 @@ struct CleanupView: View {
         .padding(20)
         .frame(minWidth: 640, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
         .task { await reload() }
+        // Nach dem Leeren in Fotos stimmt die Anzeige wieder, sobald man zurückkommt.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await reloadPhotos() }
+        }
         .confirmationDialog("Papierkorb endgültig leeren?", isPresented: $confirmEmpty) {
             Button("Endgültig löschen", role: .destructive) {
                 model.emptyTrash()
@@ -176,8 +193,13 @@ struct CleanupView: View {
         }
     }
 
-    private func reload() async {
+    private func reloadPhotos() async {
         model.refreshDeletedPhotos()
+        photosTrash = await Task.detached { PhotosTrash.find() }.value
+    }
+
+    private func reload() async {
+        await reloadPhotos()
         let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize(), Snapshots.list(), Snapshots.purgeable()) }.value
         items = result.0
         trashSize = result.1

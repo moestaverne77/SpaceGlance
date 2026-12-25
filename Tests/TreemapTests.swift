@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import SQLite3
 
 /// Wird aus LeftoversTests aufgerufen.
 func treemapTests() -> Int {
@@ -59,5 +60,32 @@ func treemapTests() -> Int {
     let day: TimeInterval = 24 * 3600
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     expect(PhotoLibrary.stillKept([now - 31 * day, now - 29 * day, now], now: now).count == 2)
+    expect(photosTrashWorks())
     return failed
+}
+
+/// Legt eine kleine Mediathek mit einem gelöschten und einem behaltenen Foto an.
+private func photosTrashWorks() -> Bool {
+    let manager = FileManager.default
+    let pictures = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? manager.removeItem(at: pictures) }
+    let library = pictures.appendingPathComponent("Test.photoslibrary")
+    for folder in ["database", "originals/0"] {
+        try? manager.createDirectory(at: library.appendingPathComponent(folder), withIntermediateDirectories: true)
+    }
+    for name in ["weg.heic", "weg_3.mov", "da.heic"] {
+        try? Data(repeating: 1, count: 8192).write(to: library.appendingPathComponent("originals/0/" + name))
+    }
+    var database: OpaquePointer?
+    // Bleibt offen wie bei laufender Fotos-App, damit die Zeilen noch in der WAL-Datei stehen.
+    defer { sqlite3_close(database) }
+    guard sqlite3_open(library.appendingPathComponent("database/Photos.sqlite").path, &database) == SQLITE_OK,
+          sqlite3_exec(database, """
+            PRAGMA journal_mode=WAL;
+            CREATE TABLE ZASSET (Z_PK INTEGER PRIMARY KEY, ZDIRECTORY TEXT, ZFILENAME TEXT, ZTRASHEDSTATE INTEGER);
+            INSERT INTO ZASSET VALUES (1, '0', 'weg.heic', 1), (2, '0', 'da.heic', 0);
+            """, nil, nil, nil) == SQLITE_OK else { print("Testdatenbank ließ sich nicht anlegen"); return false }
+    let item = PhotosTrash.read(library)
+    if item?.count != 1 || item?.size != 16384 { print("Zuletzt gelöscht: \(String(describing: item))") }
+    return item?.count == 1 && item?.size == 16384 && PhotosTrash.read(pictures) == nil
 }

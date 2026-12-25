@@ -128,14 +128,14 @@ enum PhotoLibrary {
     }
 
     /// Einstellung des Fotos-Dienstes. Nicht dokumentiert, daher nur die zweite Quelle.
-    private static func systemLibrary() -> URL? {
+    static func systemLibrary() -> URL? {
         let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
             "Library/Containers/com.apple.photolibraryd/Data/Library/Preferences/com.apple.photolibraryd.plist")
         return (NSDictionary(contentsOf: file)?["SystemLibraryPath"] as? String).map { URL(fileURLWithPath: $0) }
     }
 
     /// Einheitliche Schreibweise: Dasselbe Volume ist auch unter /System/Volumes/Data erreichbar.
-    private static func plain(_ url: URL) -> [String] {
+    static func plain(_ url: URL) -> [String] {
         let parts = url.resolvingSymlinksInPath().pathComponents
         let data = ["/", "System", "Volumes", "Data"]
         return parts.starts(with: data) ? ["/"] + parts.dropFirst(data.count) : parts

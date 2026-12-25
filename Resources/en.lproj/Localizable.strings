@@ -184,3 +184,5 @@
 "Fotos öffnen" = "Open Photos";
 "Wähle in Fotos „Zuletzt gelöscht“ und dann „Alle löschen“." = "In Photos, choose Recently Deleted, then Delete All.";
 "Ausblenden" = "Hide";
+"Zuletzt gelöscht in „%@“: %@, Anzahl: %@" = "Recently Deleted in “%@”: %@, items: %@";
+"Gezählt sind die Originale auf diesem Mac. Bilder, die nur in iCloud liegen, belegen hier keinen Platz." = "Counts originals on this Mac. Items stored only in iCloud use no space here.";

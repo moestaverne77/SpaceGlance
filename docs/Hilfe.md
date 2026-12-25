@@ -24,7 +24,7 @@ Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drüc
 - Bei Dateien des Administrators fragt der Finder nach deinem Passwort.
 - **Apps:** Zugehörige Dateien werden angezeigt. Prüfe nicht angehakte Treffer selbst.
 - **Aufräumen (⇧⌘A):** typische Platzfresser, nichts ist vorausgewählt. „Papierkorb leeren“ ist endgültig, ebenso das Löschen lokaler Time-Machine-Schnappschüsse.
-- **Fotos:** Rechtsklick auf ein Original in der Mediathek, dann „In Fotos zeigen“ oder „In Fotos löschen“. Mit iCloud-Fotos verschwindet es auf allen Geräten. Der Platz wird frei, wenn du in Fotos „Zuletzt gelöscht“ leerst. Das Aufräumen-Fenster erinnert dich daran. Löschen geht nur in der System-Fotomediathek.
+- **Fotos:** Rechtsklick auf ein Original in der Mediathek, dann „In Fotos zeigen“ oder „In Fotos löschen“. Mit iCloud-Fotos verschwindet es auf allen Geräten. Der Platz wird frei, wenn du in Fotos „Zuletzt gelöscht“ leerst. Das Aufräumen-Fenster zeigt, wie viel dort liegt. Löschen geht nur in der System-Fotomediathek.
 - **Pakete** (Apps, Fotomediathek, virtuelle Maschinen) sind ein Objekt. In ihrem Inhalt löscht SpaceGlance selbst nichts.
 
 ## Updates und Sprache
