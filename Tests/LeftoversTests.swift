@@ -47,6 +47,8 @@ struct LeftoversTests {
         expect(!Leftovers.isTeamEntry(entry: "ZZ12CD34EF.EditorShared", teamID: "AB12CD34EF"))
         expect(!Leftovers.isTeamEntry(entry: "AB12CD34EF.EditorShared", teamID: nil))
 
+        failed += cleanupTests()
+
         if failed > 0 { exit(1) }
         print("Alle Tests bestanden.")
     }

@@ -30,6 +30,7 @@ final class AppModel {
     var previewURL: URL?
     var trashCandidate: FileNode?
     var appToRemove: FileNode?
+    var showCleanup = false
     var errorMessage: String?
     var showFolderPicker = false
     private var kindTotals: [String: KindTotal] = [:]
@@ -161,6 +162,15 @@ final class AppModel {
     /// Legt alles in den Papierkorb und gibt zurück, was tatsächlich weg ist.
     /// Was Administratorrechte braucht, geht gesammelt an den Finder, damit nur einmal bestätigt werden muss.
     /// Scheitert `required` (die App), bleibt der Rest erhalten.
+    /// Endgültig. Der Aufrufer fragt vorher nach.
+    func emptyTrash() {
+        var failure: NSDictionary?
+        NSAppleScript(source: "tell application \"Finder\" to empty trash")?.executeAndReturnError(&failure)
+        if let failure, failure[NSAppleScript.errorNumber] as? Int != -128 {
+            errorMessage = failure[NSAppleScript.errorMessage] as? String ?? "Der Papierkorb konnte nicht geleert werden."
+        }
+    }
+
     private func trash(_ urls: [URL], required: URL? = nil) -> [URL] {
         var done: [URL] = []
         var needsAdmin: [URL] = []

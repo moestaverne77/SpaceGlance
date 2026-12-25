@@ -36,6 +36,7 @@ struct ContentView: View {
             return true
         }
         .quickLookPreview($model.previewURL)
+        .sheet(isPresented: $model.showCleanup) { CleanupView(model: model) }
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog("„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?",
                             isPresented: Binding(get: { model.trashCandidate != nil },
@@ -111,6 +112,8 @@ struct ContentView: View {
             Button("Neu einlesen", systemImage: "arrow.clockwise") { model.rescan() }
                 .disabled(model.root == nil)
                 .help("Neu einlesen")
+            Button("Aufräumen", systemImage: "sparkles") { model.showCleanup = true }
+                .help("Aufräumen: typische Platzfresser finden")
             Button("Übersicht", systemImage: "eye") { model.previewURL = model.selection?.url }
                 .disabled(model.selection == nil)
                 .help("Übersicht (Quick Look)")
