@@ -14,26 +14,58 @@ Voraussetzung: macOS 27.
 
 Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Einzige Netzwerkverbindung ist die Updatesuche auf GitHub, die du in den Einstellungen abschalten kannst.
 
-## Bilder
-
-| App entfernen | Einlesen |
-| --- | --- |
-| ![Zugehörige Dateien beim Löschen einer App](docs/app-entfernen.png) | ![Fortschritt beim Einlesen](docs/einlesen.png) |
-
-**[Anleitung](docs/Hilfe.md)** · **[Versionsverlauf](CHANGELOG.md)**
-
 ## Funktionen
 
-- Laufwerk oder Ordner einlesen (auch per Drag & Drop)
-- Kachelansicht (Squarified Treemap), Doppelklick vergrößert
-- Ordnerliste nach Größe, mit der Kachelansicht verknüpft
-- Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Geräte-Backups, lokale Time-Machine-Schnappschüsse und Papierkorb
-- Updates direkt in der App installieren (Suche abschaltbar)
-- Deutsch und Englisch, nach Systemsprache oder in den Einstellungen gewählt
-- Beim Löschen einer App: zugehörige Dateien anzeigen und mit entfernen
-- Pakete (Apps, Fotomediathek …) als ein Objekt, Inhalt auf Wunsch und vor dem Löschen geschützt
-- Dateiarten mit Farben und Hervorhebung
-- Übersicht (Quick Look), im Finder zeigen, Pfad kopieren, in den Papierkorb legen
+### Sehen, was Platz belegt
+
+- **Kachelansicht:** Jede Kachel ist eine Datei oder ein Paket, ihre Fläche entspricht dem belegten Platz. Ein Doppelklick vergrößert den Ordner.
+- **Ordnerliste:** Alle Ordner nach Größe sortiert und mit der Kachelansicht verknüpft.
+- **Dateiarten:** Größe und Anzahl je Dateiart. Ein Klick hebt sie in der Kachelansicht hervor.
+- **Speicherbalken:** Zeigt unten links, wie voll das Volume ist und welche Dateiarten es füllen. Löschbarer Speicher zählt als verfügbar, wie in den Systemeinstellungen.
+- **Pakete als ein Objekt:** Apps, Fotomediathek und virtuelle Maschinen erscheinen als Ganzes. Ihr Inhalt lässt sich ansehen, ist aber vor dem Löschen geschützt.
+- **Ehrlich gezählt:** Mehrfach verknüpfte Dateien und APFS-Kopien zählen nur einmal.
+
+Ganze Laufwerke oder einzelne Ordner lassen sich einlesen, auch per Drag & Drop. Die Leertaste zeigt in der Ordnerliste eine Vorschau.
+
+### Aufräumen
+
+![Aufräumen-Fenster mit Schnappschüssen und Caches](docs/aufraeumen.png)
+
+Das Fenster *Aufräumen* (⇧⌘A) sammelt typische Platzfresser. Nichts ist vorausgewählt.
+
+- **Lokale Time-Machine-Schnappschüsse:** Sie belegen Platz, der in keinem Ordner erscheint. SpaceGlance listet sie auf und löscht sie nach Rückfrage.
+- **Installationsdateien:** DMG, PKG, ISO und XIP in *Downloads* und auf dem Schreibtisch sowie macOS-Installationsprogramme.
+- **Xcode-Zwischendaten, Caches und Protokolle**
+- **iPhone- und iPad-Backups**
+- **Papierkorb:** Größe ansehen und leeren.
+
+### Apps vollständig entfernen
+
+![Zugehörige Dateien beim Löschen einer App](docs/app-entfernen.png)
+
+Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container und Absturzberichte. Vorausgewählt ist nur, was eindeutig zur App gehört. Unsichere Treffer sind gekennzeichnet.
+
+### Sicher löschen
+
+- Dateien kommen in den Papierkorb und werden nicht sofort gelöscht. Endgültig sind nur das Leeren des Papierkorbs und das Löschen von Schnappschüssen, beides mit Rückfrage.
+- Sind Administratorrechte nötig, fragt macOS nach dem Passwort. SpaceGlance sieht es nie.
+
+### Updates und Sprache
+
+- Neue Versionen zeigen, was neu ist, und werden nach deiner Bestätigung direkt in der App installiert. Vorher prüft SpaceGlance Signatur und Notarisierung.
+- Deutsch und Englisch, nach Systemsprache oder in den Einstellungen gewählt.
+
+**[Ausführliche Anleitung](docs/Hilfe.md)** · **[Versionsverlauf](CHANGELOG.md)**
+
+## Features in English
+
+- **See what uses space:** treemap, folder list sorted by size, file types with colors, and a storage bar for the whole volume.
+- **Clean Up (⇧⌘A):** local Time Machine snapshots, installer files, Xcode build data, caches, logs, device backups, and the Trash. Nothing is preselected.
+- **Remove apps completely:** lists related settings, caches, containers, and crash reports. Only clear matches are preselected.
+- **Safe by design:** files go to the Trash, and package contents are protected from deletion.
+- **In-app updates:** see what's new and install after confirming. Signature and notarization are verified first.
+
+**[Manual](docs/Help.md)** · Requires macOS 27.
 
 ## Bauen
 
