@@ -226,13 +226,13 @@ struct SidebarView: View {
                 if let root = model.root { NodeRow(model: model, node: root) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if let volume = model.volume {
-                    VStack(spacing: 0) {
-                        Divider()
-                        StorageBar(model: model, volume: volume)
-                    }
-                    .background(.bar)
+                VStack(spacing: 0) {
+                    Divider()
+                    SupportButton().padding(.top, 12)
+                    if let volume = model.volume { StorageBar(model: model, volume: volume) } else { Spacer().frame(height: 12) }
                 }
+                .frame(maxWidth: .infinity)
+                .background(.bar)
             }
             // Am List-Objekt befestigt, reagiert das Menü auf der ganzen Zeile.
             .contextMenu(forSelectionType: ObjectIdentifier.self) { ids in

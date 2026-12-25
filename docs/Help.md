@@ -33,3 +33,6 @@ Choose a drive or folder, drag a folder into the window, or press ⌘O. Press �
 
 ## Updates and language
 In Settings (⌘,) you choose the language and update checks. A new version is installed only after you confirm.
+
+## Support
+SpaceGlance is free and open source. If you like it, buy me a coffee via [PayPal](https://paypal.me/moestaverne). In the app, the button is at the bottom left and under *Help › Support SpaceGlance*. It only opens your browser.

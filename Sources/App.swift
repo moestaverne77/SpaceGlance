@@ -113,6 +113,8 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .help) {
             Button("SpaceGlance Hilfe") { openWindow(id: "help") }
                 .keyboardShortcut("?")
+            Divider()
+            Button("SpaceGlance unterstützen …") { Support.open() }
         }
     }
 }

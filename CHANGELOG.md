@@ -1,5 +1,12 @@
 # Versionsverlauf / Changelog
 
+## 1.4.1
+### Deutsch
+- Wer mag, kann SpaceGlance mit einem Kaffee über PayPal unterstützen. Die App bleibt kostenlos.
+
+### English
+- If you like, you can support SpaceGlance with a coffee via PayPal. The app stays free.
+
 ## 1.4.0
 ### Deutsch
 - Mehrere Fenster gleichzeitig, jedes mit eigenem Ordner oder Volume (⌘N)

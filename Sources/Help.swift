@@ -83,6 +83,7 @@ struct HelpView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(24)
             }
+            .safeAreaInset(edge: .bottom) { SupportCard().padding(16).background(.background) }
         }
         .frame(width: 680, height: 440)
     }

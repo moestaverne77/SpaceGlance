@@ -10,6 +10,8 @@ Zeigt auf einen Blick, was auf deinem Mac Speicherplatz belegt: als Kachelansich
 
 **[Neueste Version herunterladen](https://github.com/moestaverne77/SpaceGlance/releases/latest)**, ZIP entpacken und `SpaceGlance.app` in den Ordner *Programme* ziehen. Die App ist signiert und von Apple notarisiert.
 
+Gefällt dir SpaceGlance? [Spendiere gern einen Kaffee über PayPal](https://paypal.me/moestaverne) ☕️ – die App bleibt kostenlos.
+
 Voraussetzung: macOS 27.
 
 Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Ins Netz geht SpaceGlance nur, um auf GitHub nach Updates zu suchen und sie nach deiner Bestätigung zu laden. Die Suche beim Start kannst du in den Einstellungen abschalten.
@@ -70,6 +72,10 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 
 **[Ausführliche Anleitung](docs/Hilfe.md)** · **[Versionsverlauf](CHANGELOG.md)**
 
+## Unterstützen
+
+SpaceGlance ist kostenlos und quelloffen. Wenn es dir gefällt, spendiere gern einen Kaffee über [PayPal](https://paypal.me/moestaverne) – in der App unter *Hilfe › SpaceGlance unterstützen* und über den Sponsor-Button oben im Repository.
+
 ## Features in English
 
 - **See what uses space:** treemap, columns with the largest items first (⌘2), folder list sorted by size, file types with colors, and a storage bar for the whole volume.
@@ -80,6 +86,8 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 - **Photos:** show or delete single items through the Photos app, and see how much is in Recently Deleted.
 - **File type filter:** click a file type to see only its files, enlarged with a smooth transition.
 - **In-app updates:** see what's new and install after confirming. Signature and notarization are verified first.
+
+SpaceGlance is free and open source. If you like it, [buy me a coffee via PayPal](https://paypal.me/moestaverne) ☕️
 
 **[Manual](docs/Help.md)** · Requires macOS 27.
 
