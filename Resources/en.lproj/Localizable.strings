@@ -156,3 +156,9 @@
 "Löschbarer Speicher insgesamt" = "Total purgeable space";
 "bis zu %@" = "up to %@";
 "macOS nennt keine Größe einzelner Schnappschüsse. Diese Summe kann auch andere löschbare Daten enthalten." = "macOS doesn't report the size of individual snapshots. This total may include other purgeable data.";
+"Belegt" = "Used";
+"Andere Dateien" = "Other files";
+"Nicht eingelesen" = "Not scanned";
+"Verfügbar" = "Available";
+"%@ von %@ verwendet" = "%@ of %@ used";
+"Der Balken unten links zeigt, wie voll das Volume ist. Löschbarer Speicher zählt dabei als verfügbar, wie in den Systemeinstellungen." = "The bar at the bottom left shows how full the volume is. Purgeable space counts as available, as in System Settings.";

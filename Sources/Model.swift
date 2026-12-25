@@ -8,6 +8,9 @@ struct FileKind: Identifiable {
     let size: Int64
     let count: Int
     let color: Color
+
+    /// Ohne die Endung in Klammern, für enge Stellen.
+    var shortLabel: String { label.components(separatedBy: " (.").first ?? label }
 }
 
 @MainActor @Observable
@@ -25,6 +28,8 @@ final class AppModel {
     private(set) var unreadable = 0
     /// Laut macOS belegter Platz, wenn ein ganzes Laufwerk eingelesen wird.
     private(set) var volumeUsed: Int64?
+    /// Das zuletzt eingelesene Volume, vorher das Startvolume.
+    private(set) var volume = VolumeInfo(containing: URL(fileURLWithPath: "/"))
     /// Wird bei jeder Änderung am Baum erhöht, damit die Kachelansicht neu rechnet.
     private(set) var revision = 0
     var previewURL: URL?
@@ -65,7 +70,8 @@ final class AppModel {
     func scan(_ url: URL) {
         scanTask?.cancel()
         progress = ScanProgress(path: url.path)
-        volumeUsed = Self.usedCapacity(of: url)
+        volume = VolumeInfo(containing: url)
+        volumeUsed = (try? url.resourceValues(forKeys: [.isVolumeKey]))?.isVolume == true ? volume?.used : nil
         root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; kinds = []; highlightedKind = nil
 
         scanTask = Task {
@@ -94,11 +100,14 @@ final class AppModel {
         }
     }
 
-    private static func usedCapacity(of url: URL) -> Int64? {
-        let keys: Set<URLResourceKey> = [.isVolumeKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey]
-        guard let values = try? url.resourceValues(forKeys: keys), values.isVolume == true,
-              let total = values.volumeTotalCapacity, let free = values.volumeAvailableCapacity else { return nil }
-        return Int64(total - free)
+    /// Nach dem Löschen und beim Zurückkehren in die App.
+    func refreshVolume() async {
+        guard let root = volume?.root else { return }
+        let fresh = await Task.detached { VolumeInfo(containing: root) }.value
+        // In der Zwischenzeit kann ein anderes Volume gewählt worden sein.
+        guard let fresh, fresh.root == volume?.root else { return }
+        volume = fresh
+        if volumeUsed != nil { volumeUsed = fresh.used }
     }
 
     func cancelScan() { scanTask?.cancel(); progress = nil }

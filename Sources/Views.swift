@@ -39,6 +39,9 @@ struct ContentView: View {
         }
         .quickLookPreview($model.previewURL)
         .updateNotice()
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await model.refreshVolume() }
+        }
         .task { await UpdateChecker.shared.autoCheckIfNeeded() }
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog(String(localized: "„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?"),
@@ -195,6 +198,15 @@ struct SidebarView: View {
         ScrollViewReader { proxy in
             List(selection: Binding(get: { model.selection?.id }, set: { select($0) })) {
                 if let root = model.root { NodeRow(model: model, node: root) }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let volume = model.volume {
+                    VStack(spacing: 0) {
+                        Divider()
+                        StorageBar(model: model, volume: volume)
+                    }
+                    .background(.bar)
+                }
             }
             // Am List-Objekt befestigt, reagiert das Menü auf der ganzen Zeile.
             .contextMenu(forSelectionType: ObjectIdentifier.self) { ids in

@@ -5,12 +5,14 @@
 - Aufräumen: Installationsdateien, Xcode-Daten, Caches, Protokolle, Backups, lokale Schnappschüsse und Papierkorb
 - Updates lassen sich direkt in der App installieren
 - Englische Oberfläche, nach Systemsprache oder in den Einstellungen
+- Speicherbalken unten links in der Seitenleiste
 - Neue Hilfe mit Themen
 
 ### English
 - Clean Up: installer files, Xcode data, caches, logs, backups, local snapshots and Trash
 - Updates can be installed right inside the app
 - English interface, following the system language or chosen in Settings
+- Storage bar at the bottom left of the sidebar
 - New help with topics
 
 ## 1.0.0

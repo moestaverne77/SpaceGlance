@@ -168,6 +168,7 @@ struct CleanupView: View {
         trashSize = result.1
         snapshots = result.2
         purgeable = result.3
+        await model.refreshVolume()
         chosen.formIntersection(result.0.map(\.url))
     }
 }
