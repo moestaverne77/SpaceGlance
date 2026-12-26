@@ -241,3 +241,13 @@
 "SpaceGlance unterstützen …" = "Support SpaceGlance …";
 "Aufklappen" = "Expand";
 "Zuklappen" = "Collapse";
+"Freigeben" = "Grant Access";
+"Klicke auf „Freigeben“, damit SpaceGlance „%@“ lesen darf." = "Click “Grant Access” to let SpaceGlance read “%@”.";
+"Dafür fehlt SpaceGlance die Berechtigung. Lege das Objekt im Finder selbst in den Papierkorb." = "SpaceGlance doesn't have permission to do this. Move the item to the Trash in the Finder instead.";
+"Es ließ sich nicht bestätigen, dass die Datei zur System-Fotomediathek gehört. Es wurde nichts gelöscht." = "Could not confirm that the file belongs to the System Photo Library. Nothing was deleted.";
+"Zugehörige Dateien findet SpaceGlance erst, wenn du deinen Benutzerordner freigibst." = "SpaceGlance can only find related files once you grant access to your home folder.";
+"Benutzerordner freigeben …" = "Grant Access to Home Folder …";
+"Benutzerordner freigeben" = "Grant Access to Your Home Folder";
+"Caches, Protokolle und Installationsdateien liegen in deinem Benutzerordner. SpaceGlance darf ihn erst lesen, wenn du ihn freigibst." = "Caches, logs, and installer files are in your home folder. SpaceGlance can read it only after you grant access.";
+"In den Einstellungen (⌘,) wählst du die Sprache. Updates kommen über den App Store." = "Choose the language in Settings (⌘,). Updates come through the App Store.";
+"SpaceGlance liest nur Ordner und Laufwerke, die du freigibst, und merkt sich die Freigabe." = "SpaceGlance reads only the folders and drives you grant access to, and remembers your choice.";

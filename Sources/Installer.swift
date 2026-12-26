@@ -1,3 +1,4 @@
+#if !APPSTORE
 import Foundation
 import Security
 
@@ -114,3 +115,4 @@ enum Installer {
         try? process.run()
     }
 }
+#endif

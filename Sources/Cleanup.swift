@@ -41,7 +41,7 @@ enum Cleanup {
         ["dmg", "pkg", "iso", "xip"].contains((name as NSString).pathExtension.lowercased())
     }
 
-    static func find(home: URL = FileManager.default.homeDirectoryForCurrentUser,
+    static func find(home: URL = FileManager.default.userHome,
                      applications: URL = URL(fileURLWithPath: "/Applications"),
                      minimum: Int64 = minimumSize) -> [Item] {
         var items: [Item] = []
@@ -85,7 +85,7 @@ enum Cleanup {
         return items.sorted { $0.size > $1.size }
     }
 
-    static func trashSize(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Int64 {
+    static func trashSize(home: URL = FileManager.default.userHome) -> Int64 {
         let trash = home.appendingPathComponent(".Trash")
         let contents = (try? FileManager.default.contentsOfDirectory(at: trash, includingPropertiesForKeys: nil)) ?? []
         return contents.reduce(0) { $0 + Leftovers.size(of: $1) }

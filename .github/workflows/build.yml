@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 Tests/strings.py
           plutil -lint Resources/*.lproj/*.strings
-          swiftc -parse-as-library Sources/Leftovers.swift Sources/Cleanup.swift Sources/Snapshots.swift Sources/Installer.swift Sources/Scanner.swift Sources/TreemapLayout.swift Sources/ColumnSizes.swift Sources/PhotoLibrary.swift Sources/PhotosTrash.swift Sources/Duplicates.swift Sources/Missing.swift Tests/*.swift -o /tmp/tests
+          swiftc -parse-as-library Sources/Access.swift Sources/Leftovers.swift Sources/Cleanup.swift Sources/Snapshots.swift Sources/Installer.swift Sources/Scanner.swift Sources/TreemapLayout.swift Sources/ColumnSizes.swift Sources/PhotoLibrary.swift Sources/PhotosTrash.swift Sources/Duplicates.swift Sources/Missing.swift Tests/*.swift -o /tmp/tests
           tmutil localsnapshot || true
           tmutil listlocalsnapshots / || true
           /tmp/tests

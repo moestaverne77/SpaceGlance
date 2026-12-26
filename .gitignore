@@ -1,5 +1,6 @@
 # Build-Ergebnisse
 SpaceGlance.app/
+SpaceGlance-AppStore.app/
 *.zip
 *.zip.sha256
 .build/

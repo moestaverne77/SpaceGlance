@@ -88,3 +88,4 @@ Roles
 viewMode
 columnWidth
 https://paypal.me/%@
+grantedFolders

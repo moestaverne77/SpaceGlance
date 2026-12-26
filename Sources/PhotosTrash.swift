@@ -16,7 +16,7 @@ enum PhotosTrash {
     }
 
     /// nil, wenn sich keine Mediathek lesen ließ. Leer, wenn überall nichts gelöscht ist.
-    static func find(pictures: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures"))
+    static func find(pictures: URL = FileManager.default.userHome.appendingPathComponent("Pictures"))
         -> [Item]? {
         let entries = (try? FileManager.default.contentsOfDirectory(at: pictures, includingPropertiesForKeys: nil)) ?? []
         var libraries = entries.filter { $0.pathExtension.lowercased() == "photoslibrary" }

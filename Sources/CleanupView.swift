@@ -24,9 +24,24 @@ struct CleanupView: View {
             Text("Hake an, was in den Papierkorb soll. Der Platz wird erst frei, wenn der Papierkorb geleert ist.")
                 .foregroundStyle(.secondary)
 
-            if let items {
+            if !Access.shared.covers(FileManager.default.userHome) {
+                ContentUnavailableView {
+                    Label("Benutzerordner freigeben", systemImage: "folder.badge.person.crop")
+                } description: {
+                    Text("Caches, Protokolle und Installationsdateien liegen in deinem Benutzerordner. SpaceGlance darf ihn erst lesen, wenn du ihn freigibst.")
+                } actions: {
+                    Button("Benutzerordner freigeben …") {
+                        if Access.shared.request(FileManager.default.userHome) != nil {
+                            items = nil
+                            Task { await reload() }
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let items {
                 List {
-                    snapshotSection
+                    if !Distribution.isAppStore { snapshotSection }
                     ForEach(Cleanup.Category.allCases, id: \.self) { category in
                         section(category, items.filter { $0.category == category })
                     }
@@ -40,11 +55,13 @@ struct CleanupView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
-            HStack {
-                Text("Papierkorb: \(trashSize.byteText)").monospacedDigit()
-                Button("Papierkorb leeren …") { confirmEmpty = true }
-                    .disabled(trashSize == 0)
-                Spacer()
+            if !Distribution.isAppStore {
+                HStack {
+                    Text("Papierkorb: \(trashSize.byteText)").monospacedDigit()
+                    Button("Papierkorb leeren …") { confirmEmpty = true }
+                        .disabled(trashSize == 0)
+                    Spacer()
+                }
             }
             ForEach(photosTrash ?? []) { item in
                 HStack {
@@ -91,6 +108,7 @@ struct CleanupView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await reloadPhotos() }
         }
+        #if !APPSTORE
         .confirmationDialog("Papierkorb endgültig leeren?", isPresented: $confirmEmpty) {
             Button("Endgültig löschen", role: .destructive) {
                 model.emptyTrash()
@@ -114,6 +132,7 @@ struct CleanupView: View {
         } message: {
             Text("Dateistände, die nur in diesen Schnappschüssen liegen, lassen sich danach nicht wiederherstellen. Backups auf einer Time-Machine-Festplatte bleiben erhalten.")
         }
+        #endif
         .errorAlert(model)
     }
 
@@ -186,17 +205,21 @@ struct CleanupView: View {
 
     private func reloadPhotos() async {
         model.refreshDeletedPhotos()
-        photosTrash = await Task.detached { PhotosTrash.find() }.value
+        // Das liest die interne Datenbank von Fotos, im App Store bleibt es beim einfachen Hinweis.
+        if !Distribution.isAppStore { photosTrash = await Task.detached { PhotosTrash.find() }.value }
     }
 
     private func reload() async {
         await reloadPhotos()
-        let result = await Task.detached { (Cleanup.find(), Cleanup.trashSize(), Snapshots.list(), Snapshots.purgeable()) }.value
-        items = result.0
-        trashSize = result.1
-        snapshots = result.2
-        purgeable = result.3
+        let found = await Task.detached { Cleanup.find() }.value
+        if !Distribution.isAppStore {
+            let system = await Task.detached { (Cleanup.trashSize(), Snapshots.list(), Snapshots.purgeable()) }.value
+            trashSize = system.0
+            snapshots = system.1
+            purgeable = system.2
+        }
+        items = found
         await OpenWindows.shared.refreshVolumes()
-        chosen.formIntersection(result.0.map(\.url))
+        chosen.formIntersection(found.map(\.url))
     }
 }

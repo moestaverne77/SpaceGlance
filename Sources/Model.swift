@@ -38,7 +38,11 @@ final class AppModel: Identifiable {
     private(set) var progress: ScanProgress?
     /// Pfade, die sich beim Einlesen nicht lesen ließen.
     private(set) var locked: [String] = []
-    private(set) var fullDiskAccess = Missing.hasFullDiskAccess
+    private(set) var fullDiskAccess = AppModel.hasFullDiskAccess
+    /// In der Sandbox lässt sich das nur prüfen, wenn der Benutzerordner freigegeben ist. Sonst kein falscher Rat.
+    private static var hasFullDiskAccess: Bool {
+        !Access.shared.covers(FileManager.default.userHome) || Missing.hasFullDiskAccess
+    }
     /// Laut macOS belegter Platz, wenn ein ganzes Laufwerk eingelesen wird.
     private(set) var volumeUsed: Int64?
     /// Das zuletzt eingelesene Volume, vorher das Startvolume.
@@ -100,6 +104,7 @@ final class AppModel: Identifiable {
     // MARK: Einlesen
 
     func scan(_ url: URL) {
+        Access.shared.grant(url)
         scanTask?.cancel()
         progress = ScanProgress(path: url.path)
         volume = VolumeInfo(containing: url)
@@ -119,7 +124,7 @@ final class AppModel: Identifiable {
                     root = result.root
                     zoomRoot = result.root
                     locked = result.locked
-                    fullDiskAccess = Missing.hasFullDiskAccess
+                    fullDiskAccess = Self.hasFullDiskAccess
                     expanded = [result.root.id]
                     // Wer ein Paket selbst einliest, will hineinschauen.
                     if result.root.isPackage { openedPackages = [result.root.id] }
@@ -181,9 +186,11 @@ final class AppModel: Identifiable {
 
     func reveal(_ node: FileNode) { NSWorkspace.shared.activateFileViewerSelecting([node.url]) }
 
+    #if !APPSTORE
     func showInPhotos(_ photo: PhotoLibrary.Photo) {
         Task { if let message = await PhotoLibrary.show(photo) { errorMessage = message } }
     }
+    #endif
 
     /// Die Kachel bleibt stehen: Der Platz wird erst frei, wenn "Zuletzt gelöscht" geleert ist.
     func deleteInPhotos(_ photo: PhotoLibrary.Photo) {
@@ -240,6 +247,7 @@ final class AppModel: Identifiable {
         OpenWindows.shared.forget(trash((appURL.map { [$0] } ?? []) + leftovers, required: appURL))
     }
 
+    #if !APPSTORE
     /// Endgültig. Der Aufrufer fragt vorher nach.
     func emptyTrash() {
         var failure: NSDictionary?
@@ -260,6 +268,7 @@ final class AppModel: Identifiable {
             errorMessage = String(localized: "Nicht alle Schnappschüsse konnten gelöscht werden.")
         }
     }
+    #endif
 
     /// Legt alles in den Papierkorb und gibt zurück, was tatsächlich weg ist.
     /// Was Administratorrechte braucht, geht gesammelt an den Finder, damit nur einmal bestätigt werden muss.
@@ -343,6 +352,13 @@ final class AppModel: Identifiable {
         updateKinds()
     }
 
+    #if APPSTORE
+    /// Aus der Sandbox heraus darf SpaceGlance den Finder nicht um Hilfe bitten.
+    private func trashWithFinder(_ urls: [URL]) -> [URL] {
+        errorMessage = String(localized: "Dafür fehlt SpaceGlance die Berechtigung. Lege das Objekt im Finder selbst in den Papierkorb.")
+        return []
+    }
+    #else
     /// Für Objekte, die dem Administrator gehören: Der Finder fragt selbst nach dem Passwort.
     /// SpaceGlance sieht das Passwort nie.
     private func trashWithFinder(_ urls: [URL]) -> [URL] {
@@ -371,6 +387,7 @@ final class AppModel: Identifiable {
         }
         return removed
     }
+    #endif
 
     // MARK: Dateiarten
 

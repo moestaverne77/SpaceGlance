@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 : "${SIGN_IDENTITY:?Bitte SIGN_IDENTITY setzen (Developer ID Application: …)}"
 : "${NOTARY_PROFILE:?Bitte NOTARY_PROFILE setzen (Name aus notarytool store-credentials)}"
 
-NO_OPEN=1 ./build.sh
+APPSTORE=0 NO_OPEN=1 ./build.sh
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
 ZIP="SpaceGlance-$VERSION.zip"

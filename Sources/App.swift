@@ -22,8 +22,10 @@ struct SpaceGlanceApp: App {
             .restorationBehavior(.disabled)
             .windowResizability(.contentMinSize)
 
+        #if !APPSTORE
         Window("Software-Update", id: "update") { UpdateView() }
             .windowResizability(.contentSize)
+        #endif
     }
 }
 
@@ -49,6 +51,7 @@ struct AppCommands: Commands {
             Divider()
         }
 
+        #if !APPSTORE
         CommandGroup(after: .appInfo) {
             Button("Nach Updates suchen …") {
                 // Das Ergebnis der Suche erscheint in einem Hauptfenster.
@@ -59,6 +62,7 @@ struct AppCommands: Commands {
                 }
             }
         }
+        #endif
 
         CommandGroup(replacing: .newItem) {
             Button("Neues Fenster") { openWindow(id: "main") }
@@ -104,8 +108,10 @@ struct AppCommands: Commands {
                 .disabled(model?.canTrash != true)
             Divider()
             let photo = (model?.selection).flatMap(PhotoLibrary.photo(for:))
+            #if !APPSTORE
             Button("In Fotos zeigen") { if let photo { model?.showInPhotos(photo) } }
                 .disabled(photo == nil)
+            #endif
             Button("In Fotos löschen …") { model?.photoToDelete = photo }
                 .disabled(photo == nil)
         }
@@ -113,8 +119,10 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .help) {
             Button("SpaceGlance Hilfe") { openWindow(id: "help") }
                 .keyboardShortcut("?")
+            #if !APPSTORE
             Divider()
             Button("SpaceGlance unterstützen …") { Support.open() }
+            #endif
         }
     }
 }

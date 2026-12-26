@@ -41,7 +41,9 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refreshVolume() }
         }
+        #if !APPSTORE
         .task { await UpdateChecker.shared.autoCheckIfNeeded() }
+        #endif
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog(String(localized: "„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?"),
                             isPresented: Binding(get: { model.trashCandidate != nil },
@@ -171,7 +173,9 @@ struct StartView: View {
             Text("Wähle ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen.")
         } actions: {
             ForEach(volumes, id: \.self) { url in
-                Button(FileManager.default.displayName(atPath: url.path), systemImage: "internaldrive") { model.scan(url) }
+                Button(FileManager.default.displayName(atPath: url.path), systemImage: "internaldrive") {
+                    if let allowed = Access.shared.request(url) { model.scan(allowed) }
+                }
                     .controlSize(.large)
             }
             Button("Ordner wählen …") { model.showFolderPicker = true }
@@ -279,7 +283,9 @@ struct SidebarView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 0) {
                     Divider()
+                    #if !APPSTORE
                     SupportButton().padding(.top, 12)
+                    #endif
                     if let volume = model.volume { StorageBar(model: model, volume: volume) } else { Spacer().frame(height: 12) }
                 }
                 .frame(maxWidth: .infinity)
@@ -402,7 +408,9 @@ struct NodeMenu: View {
                                                        : String(localized: "Öffnen")) { model.open(node) }
         }
         if let photo = PhotoLibrary.photo(for: node) {
+            #if !APPSTORE
             Button("In Fotos zeigen") { model.showInPhotos(photo) }
+            #endif
             Button("In Fotos löschen …", role: .destructive) { model.photoToDelete = photo }
         }
         Button("Übersicht") { model.previewURL = node.url }

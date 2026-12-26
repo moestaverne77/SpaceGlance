@@ -1,3 +1,4 @@
+#if !APPSTORE
 import SwiftUI
 
 enum Pref {
@@ -234,3 +235,11 @@ private struct UpdateNotice: ViewModifier {
 extension View {
     func updateNotice() -> some View { modifier(UpdateNotice()) }
 }
+#else
+import SwiftUI
+
+extension View {
+    /// Updates kommen hier über den App Store.
+    func updateNotice() -> some View { self }
+}
+#endif

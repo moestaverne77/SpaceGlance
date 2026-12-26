@@ -10,7 +10,7 @@ enum Missing {
 
     /// Ohne Festplattenvollzugriff verweigert macOS schon das Öffnen dieser Datei. Gelesen wird sie nicht.
     static var hasFullDiskAccess: Bool {
-        let file = FileManager.default.homeDirectoryForCurrentUser
+        let file = FileManager.default.userHome
             .appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db")
         let handle = open(file.path, O_RDONLY)
         if handle >= 0 { close(handle); return true }
@@ -19,6 +19,8 @@ enum Missing {
 
     /// Andere APFS-Volumes, die sich den Platz mit dem Volume unter `root` teilen, das größte zuerst.
     static func otherVolumes(besides root: URL) -> [Volume] {
+        // diskutil gibt in der Sandbox keine Auskunft.
+        if Distribution.isAppStore { return [] }
         var info = statfs()
         guard statfs(root.path, &info) == 0 else { return [] }
         let device = withUnsafeBytes(of: info.f_mntfromname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }

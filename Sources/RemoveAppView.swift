@@ -44,6 +44,16 @@ struct RemoveAppView: View {
                 Label("Die App läuft noch. Beende sie zuerst.", systemImage: "exclamationmark.triangle")
             }
 
+            if !Access.shared.covers(FileManager.default.userHome) {
+                HStack {
+                    Text("Zugehörige Dateien findet SpaceGlance erst, wenn du deinen Benutzerordner freigibst.")
+                        .foregroundStyle(.secondary)
+                    Button("Benutzerordner freigeben …") {
+                        if Access.shared.request(FileManager.default.userHome) != nil { Task { await load() } }
+                    }
+                }
+            }
+
             HStack {
                 Text("Ausgewählt: \(total.byteText)").monospacedDigit()
                 Spacer()
@@ -59,12 +69,14 @@ struct RemoveAppView: View {
         }
         .padding(20)
         .frame(minWidth: 620, idealWidth: 720, maxWidth: .infinity, minHeight: 460, idealHeight: 540, maxHeight: .infinity)
-        .task {
-            let app = node.url
-            let found = await Task.detached { Leftovers.find(for: app) }.value
-            chosen = Set(found.filter { $0.match == .identifier || $0.match == .crashReport }.map(\.url))
-            items = found
-        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        let app = node.url
+        let found = await Task.detached { Leftovers.find(for: app) }.value
+        chosen = Set(found.filter { $0.match == .identifier || $0.match == .crashReport }.map(\.url))
+        items = found
     }
 
     private func note(for match: Leftovers.Match) -> String {

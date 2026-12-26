@@ -20,8 +20,10 @@ enum AppLanguage: String, CaseIterable {
 }
 
 struct SettingsView: View {
+    #if !APPSTORE
     @AppStorage(Pref.checkUpdates) private var checkUpdates = true
     @ObservedObject private var updates = UpdateChecker.shared
+    #endif
     @State private var language = AppLanguage.chosen
     /// Die Sprache, mit der die App gestartet wurde.
     private static let launchLanguage = AppLanguage.chosen
@@ -39,14 +41,17 @@ struct SettingsView: View {
                 if language != Self.launchLanguage {
                     HStack {
                         Text("Die neue Sprache gilt nach einem Neustart.")
+                        #if !APPSTORE
                         Spacer()
                         Button("Jetzt neu starten") {
                             Installer.relaunch(Bundle.main.bundleURL)
                             NSApp.terminate(nil)
                         }
+                        #endif
                     }
                 }
             }
+            #if !APPSTORE
             Section("Updates") {
                 Toggle("Beim Start nach Updates suchen", isOn: $checkUpdates)
                 HStack {
@@ -62,6 +67,7 @@ struct SettingsView: View {
                 Text("Dafür fragt SpaceGlance die öffentliche Release-Seite auf GitHub ab. Dabei sieht GitHub deine IP-Adresse; von deinen Dateien wird nichts übertragen.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            #endif
         }
         .formStyle(.grouped)
         .frame(width: 480)

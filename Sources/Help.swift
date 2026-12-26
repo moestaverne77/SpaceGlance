@@ -6,6 +6,19 @@ struct HelpTopic: Identifiable {
     let symbol: String
     let paragraphs: [String]
 
+    /// Absätze mit nil fehlen in der jeweiligen Ausgabe.
+    init(id: Int, title: String, symbol: String, paragraphs: [String?]) {
+        self.id = id
+        self.title = title
+        self.symbol = symbol
+        self.paragraphs = paragraphs.compactMap { $0 }
+    }
+
+    /// Gilt nicht für die Ausgabe im App Store.
+    private static func full(_ text: String) -> String? { Distribution.isAppStore ? nil : text }
+    /// Gilt nur für die Ausgabe im App Store.
+    private static func store(_ text: String) -> String? { Distribution.isAppStore ? text : nil }
+
     static let all: [HelpTopic] = [
         HelpTopic(id: 0, title: String(localized: "Erste Schritte"), symbol: "play.circle", paragraphs: [
             String(localized: "Wähle auf der Startseite ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen oder ⌘O drücken."),
@@ -28,14 +41,14 @@ struct HelpTopic: Identifiable {
         HelpTopic(id: 2, title: String(localized: "Löschen"), symbol: "trash", paragraphs: [
             String(localized: "Dateien werden in den Papierkorb gelegt und nicht sofort gelöscht. Der Platz wird erst frei, wenn du den Papierkorb leerst."),
             String(localized: "Einzelne Fotos löschst du im Kontextmenü mit „In Fotos löschen“. Das übernimmt die Fotos-App, damit deine Mediathek heil bleibt. Es geht nur mit Originalen der System-Fotomediathek."),
-            String(localized: "Mit „In Fotos zeigen“ springst du zum Bild in der Fotos-App. Mit iCloud-Fotos verschwindet ein gelöschtes Foto auf allen deinen Geräten."),
-            String(localized: "Gehören Dateien dem Administrator, übernimmt der Finder und fragt nach deinem Passwort. SpaceGlance sieht es nie.")
+            full(String(localized: "Mit „In Fotos zeigen“ springst du zum Bild in der Fotos-App. Mit iCloud-Fotos verschwindet ein gelöschtes Foto auf allen deinen Geräten.")),
+            full(String(localized: "Gehören Dateien dem Administrator, übernimmt der Finder und fragt nach deinem Passwort. SpaceGlance sieht es nie."))
         ]),
         HelpTopic(id: 3, title: String(localized: "Aufräumen"), symbol: "sparkles", paragraphs: [
             String(localized: "Das Fenster „Aufräumen“ (⇧⌘A) zeigt Installationsdateien, Xcode-Zwischendaten, Caches, Protokolle und Geräte-Backups. Nichts ist vorausgewählt."),
-            String(localized: "Lokale Time-Machine-Schnappschüsse belegen Platz, der in keinem Ordner erscheint. Du kannst sie dort endgültig löschen."),
-            String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen."),
-            String(localized: "Unten steht, wie viel in Fotos unter „Zuletzt gelöscht“ noch Platz belegt. Leeren kannst du das Album nur in Fotos selbst.")
+            full(String(localized: "Lokale Time-Machine-Schnappschüsse belegen Platz, der in keinem Ordner erscheint. Du kannst sie dort endgültig löschen.")),
+            full(String(localized: "Dort kannst du auch den Papierkorb leeren. Das lässt sich nicht widerrufen.")),
+            full(String(localized: "Unten steht, wie viel in Fotos unter „Zuletzt gelöscht“ noch Platz belegt. Leeren kannst du das Album nur in Fotos selbst."))
         ]),
         HelpTopic(id: 4, title: String(localized: "Dubletten"), symbol: "doc.on.doc", paragraphs: [
             String(localized: "Das Fenster „Dubletten“ (⇧⌘D) findet Dateien mit genau gleichem Inhalt, auch wenn sie anders heißen. Durchsucht wird, was du zuletzt eingelesen hast."),
@@ -52,13 +65,15 @@ struct HelpTopic: Identifiable {
             String(localized: "Über „Paketinhalt anzeigen“ im Kontextmenü kannst du hineinschauen. Gelöscht wird darin nichts.")
         ]),
         HelpTopic(id: 7, title: String(localized: "Berechtigungen"), symbol: "lock", paragraphs: [
+            store(String(localized: "SpaceGlance liest nur Ordner und Laufwerke, die du freigibst, und merkt sich die Freigabe.")),
             String(localized: "Aktiviere SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, damit alle Ordner mitgezählt werden."),
-            String(localized: "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf."),
-            String(localized: "Für „In Fotos zeigen“ und „In Fotos löschen“ fragt macOS beim ersten Mal, ob SpaceGlance Fotos steuern und auf deine Fotos zugreifen darf.")
+            full(String(localized: "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf.")),
+            full(String(localized: "Für „In Fotos zeigen“ und „In Fotos löschen“ fragt macOS beim ersten Mal, ob SpaceGlance Fotos steuern und auf deine Fotos zugreifen darf."))
         ]),
         HelpTopic(id: 8, title: String(localized: "Updates und Sprache"), symbol: "gearshape", paragraphs: [
-            String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird."),
-            String(localized: "Eine neue Version installiert SpaceGlance erst nach deiner Bestätigung und nur, wenn Signatur und Notarisierung stimmen.")
+            full(String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird.")),
+            store(String(localized: "In den Einstellungen (⌘,) wählst du die Sprache. Updates kommen über den App Store.")),
+            full(String(localized: "Eine neue Version installiert SpaceGlance erst nach deiner Bestätigung und nur, wenn Signatur und Notarisierung stimmen."))
         ])
     ]
 }
@@ -83,7 +98,9 @@ struct HelpView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(24)
             }
+            #if !APPSTORE
             .safeAreaInset(edge: .bottom) { SupportCard().padding(16).background(.background) }
+            #endif
         }
         .frame(width: 680, height: 440)
     }

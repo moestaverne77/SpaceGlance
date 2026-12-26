@@ -105,7 +105,7 @@ enum Leftovers {
         let appName = app.deletingPathExtension().lastPathComponent
         let (otherIDs, otherNames) = otherApps(except: app)
         let team = teamID(of: app)
-        let libraries = [manager.homeDirectoryForCurrentUser.appendingPathComponent("Library"),
+        let libraries = [manager.userHome.appendingPathComponent("Library"),
                          URL(fileURLWithPath: "/Library")]
         var items: [Item] = []
         for library in libraries {
@@ -132,7 +132,7 @@ enum Leftovers {
     private static func otherApps(except app: URL) -> (ids: Set<String>, names: Set<String>) {
         let manager = FileManager.default
         var folders = [URL(fileURLWithPath: "/Applications"),
-                       manager.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+                       manager.userHome.appendingPathComponent("Applications")]
         var ids = Set<String>(), names = Set<String>()
         var index = 0
         while index < folders.count {

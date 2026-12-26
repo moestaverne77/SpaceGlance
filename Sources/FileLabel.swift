@@ -26,7 +26,7 @@ extension URL {
     var locationText: String {
         let manager = FileManager.default
         guard let parts = manager.componentsToDisplay(forPath: path) else { return path }
-        let home = manager.homeDirectoryForCurrentUser
+        let home = manager.userHome
         if pathComponents.starts(with: home.pathComponents), pathComponents.count > home.pathComponents.count,
            let start = manager.componentsToDisplay(forPath: home.path), parts.starts(with: start) {
             return parts.dropFirst(start.count).joined(separator: " › ")

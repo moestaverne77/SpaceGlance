@@ -1,3 +1,4 @@
+#if !APPSTORE
 import SwiftUI
 
 /// Freiwillige Spende. Es gibt nur Knöpfe, nie eine Nachfrage. Die App selbst sendet nichts, sie öffnet den Browser.
@@ -61,3 +62,4 @@ struct SupportCard: View {
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
     }
 }
+#endif

@@ -22,6 +22,8 @@ enum PhotoLibrary {
                 String(localized: "Erlaube SpaceGlance unter Systemeinstellungen › Datenschutz & Sicherheit › Fotos den Zugriff.")
             case .notFound:
                 String(localized: "In der System-Fotomediathek gibt es dieses Foto nicht, oder es ist schon gelöscht.")
+            case .otherLibrary where Distribution.isAppStore:
+                String(localized: "Es ließ sich nicht bestätigen, dass die Datei zur System-Fotomediathek gehört. Es wurde nichts gelöscht.")
             case .otherLibrary:
                 String(localized: "Es ließ sich nicht bestätigen, dass die Datei zur System-Fotomediathek gehört. Es wurde nichts gelöscht. Benutze stattdessen „In Fotos zeigen“.")
             }
@@ -69,6 +71,7 @@ enum PhotoLibrary {
         NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
     }
 
+    #if !APPSTORE
     // MARK: Zeigen
 
     /// Fehlertext oder nil. Fotos sucht in der Mediathek, die dort gerade geöffnet ist.
@@ -88,6 +91,7 @@ enum PhotoLibrary {
         }
         return String(localized: "Fotos konnte das Bild nicht zeigen. Prüfe, ob dort die Mediathek „\(photo.library.lastPathComponent)“ geöffnet ist.")
     }
+    #endif
 
     // MARK: Löschen
 
@@ -129,7 +133,9 @@ enum PhotoLibrary {
 
     /// Einstellung des Fotos-Dienstes. Nicht dokumentiert, daher nur die zweite Quelle.
     static func systemLibrary() -> URL? {
-        let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+        // Der Container eines anderen Programms ist in der Sandbox tabu.
+        if Distribution.isAppStore { return nil }
+        let file = FileManager.default.userHome.appendingPathComponent(
             "Library/Containers/com.apple.photolibraryd/Data/Library/Preferences/com.apple.photolibraryd.plist")
         return (NSDictionary(contentsOf: file)?["SystemLibraryPath"] as? String).map { URL(fileURLWithPath: $0) }
     }
