@@ -53,7 +53,7 @@ struct SupportCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "heart.fill").font(.title2).foregroundStyle(.pink).accessibilityHidden(true)
-            Text("SpaceGlance ist kostenlos und quelloffen. Wenn es dir gefällt, spendiere gern einen Kaffee.")
+            Text("SpaceGlance ist kostenlos, der Quellcode ist einsehbar. Wenn es dir gefällt, spendiere gern einen Kaffee.")
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             SupportButton()

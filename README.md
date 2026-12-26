@@ -74,7 +74,7 @@ Beim Löschen einer App zeigt SpaceGlance ihre Einstellungen, Caches, Container 
 
 ## Unterstützen
 
-SpaceGlance ist kostenlos und quelloffen. Wenn es dir gefällt, spendiere gern einen Kaffee über [PayPal](https://paypal.me/moestaverne) – in der App unter *Hilfe › SpaceGlance unterstützen* und über den Sponsor-Button oben im Repository.
+SpaceGlance ist kostenlos, der Quellcode ist einsehbar. Wenn es dir gefällt, spendiere gern einen Kaffee über [PayPal](https://paypal.me/moestaverne) – in der App unter *Hilfe › SpaceGlance unterstützen* und über den Sponsor-Button oben im Repository.
 
 ## Features in English
 
@@ -87,7 +87,7 @@ SpaceGlance ist kostenlos und quelloffen. Wenn es dir gefällt, spendiere gern e
 - **File type filter:** click a file type to see only its files, enlarged with a smooth transition.
 - **In-app updates:** see what's new and install after confirming. Signature and notarization are verified first.
 
-SpaceGlance is free and open source. If you like it, [buy me a coffee via PayPal](https://paypal.me/moestaverne) ☕️
+SpaceGlance is free, and its source code is available to view. If you like it, [buy me a coffee via PayPal](https://paypal.me/moestaverne) ☕️
 
 **[Manual](docs/Help.md)** · Requires macOS 27.
 
@@ -107,4 +107,8 @@ SIGN_IDENTITY="Developer ID Application: Name (TEAMID)" NOTARY_PROFILE=profilnam
 
 ## Lizenz
 
-[MIT](LICENSE). Eigenständige Neuentwicklung ohne fremden Code und ohne fremde Grafiken.
+[MIT-Lizenz mit Commons Clause](LICENSE): Du darfst den Code ansehen, nutzen, ändern und weitergeben, aber SpaceGlance oder ein im Wesentlichen darauf beruhendes Produkt nicht verkaufen. Bis zum 26.12.2026 veröffentlichte Versionen stehen weiterhin unter der reinen MIT-Lizenz.
+
+*License: MIT with Commons Clause. You may view, use, modify and share the code, but you may not sell SpaceGlance or a product substantially based on it.*
+
+Eigenständige Neuentwicklung ohne fremden Code und ohne fremde Grafiken.
