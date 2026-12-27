@@ -1,5 +1,16 @@
 # Versionsverlauf / Changelog
 
+## 1.4.3
+### Deutsch
+- Startseite passt sich schmalen Fenstern an: Laufwerke stehen untereinander, nichts wird mehr abgeschnitten
+- Die Spalte „Dateiarten“ erscheint erst, wenn etwas eingelesen wird
+- Neue Lizenz: MIT mit Commons Clause. Nutzen, ändern und weitergeben bleibt erlaubt, verkaufen nicht.
+
+### English
+- The start page adapts to narrow windows: drives are listed one below the other and nothing is cut off
+- The File Types column appears only once something is being scanned
+- New license: MIT with Commons Clause. You may still use, modify and share the app, but not sell it.
+
 ## 1.4.2
 ### Deutsch
 - Möglichen Absturz beim Zuklappen von Ordnern in der Ordnerliste behoben
