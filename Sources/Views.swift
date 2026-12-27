@@ -17,12 +17,13 @@ struct ContentView: View {
         }
         // Der Inspektor muss außen um die NavigationSplitView liegen: Nur dann bekommt er einen eigenen
         // Abschnitt in der Symbolleiste, und die Aktionen enden links von seiner Trennlinie.
-        .inspector(isPresented: $showKinds) {
+        .inspector(isPresented: kindsShown) {
             KindsView(model: model)
                 .inspectorColumnWidth(min: 240, ideal: 300)
                 .toolbar {
                     Spacer()
                     Button("Dateiarten", systemImage: "sidebar.trailing") { showKinds.toggle() }
+                        .disabled(!hasContent)
                         .help("Dateiarten ein- oder ausblenden")
                 }
         }
@@ -69,6 +70,13 @@ struct ContentView: View {
             Text("Der Platz wird erst frei, wenn du in Fotos das Album „Zuletzt gelöscht“ leerst.")
         }
         .errorAlert(model)
+    }
+
+    private var hasContent: Bool { model.root != nil || model.progress != nil }
+
+    /// Auf der Startseite gibt es noch keine Dateiarten. Die leere Spalte würde nur Platz wegnehmen.
+    private var kindsShown: Binding<Bool> {
+        Binding(get: { showKinds && hasContent }, set: { if hasContent { showKinds = $0 } })
     }
 
     private var subtitle: String {
@@ -167,24 +175,52 @@ struct StartView: View {
     @State private var volumes: [URL] = []
 
     var body: some View {
-        ContentUnavailableView {
-            Label("Was belegt den Speicher?", systemImage: "square.grid.3x3.square")
-        } description: {
-            Text("Wähle ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen.")
-        } actions: {
-            ForEach(volumes, id: \.self) { url in
-                Button(FileManager.default.displayName(atPath: url.path), systemImage: "internaldrive") {
-                    if let allowed = Access.shared.request(url) { model.scan(allowed) }
-                }
-                    .controlSize(.large)
-            }
-            Button("Ordner wählen …") { model.showFolderPicker = true }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+        // Bei vielen Laufwerken oder niedrigem Fenster wird gescrollt, sonst steht alles mittig.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear(perform: reload)
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in reload() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in reload() }
+    }
+
+    private var content: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "square.grid.3x3.square")
+                .font(.system(size: 44)).foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            VStack(spacing: 6) {
+                Text("Was belegt den Speicher?").font(.title2.bold())
+                Text("Wähle ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: 420)
+            VStack(spacing: 8) {
+                // Untereinander, damit auch viele Laufwerke in ein schmales Fenster passen.
+                ForEach(volumes, id: \.self) { url in
+                    Button {
+                        if let allowed = Access.shared.request(url) { model.scan(allowed) }
+                    } label: {
+                        Label(FileManager.default.displayName(atPath: url.path), systemImage: "internaldrive")
+                            .lineLimit(1).truncationMode(.middle)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                Button { model.showFolderPicker = true } label: {
+                    Text("Ordner wählen …").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .padding(.top, 4)
+            }
+            .controlSize(.large)
+            .frame(maxWidth: 300)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
     }
 
     private func reload() {
@@ -202,7 +238,7 @@ struct AccessBanner: View {
             Label("\(count.formatted()) Objekte konnten nicht gelesen werden. Für ein vollständiges Ergebnis braucht SpaceGlance den Festplattenvollzugriff.",
                   systemImage: "lock")
             Spacer()
-            AccessButton()
+            AccessButton().fixedSize()
         }
         .font(.callout)
         .padding(.horizontal, 12)
