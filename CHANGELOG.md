@@ -1,5 +1,14 @@
 # Versionsverlauf / Changelog
 
+## 1.5.0
+### Deutsch
+- Einzelne Ordner samt Unterordnern neu einlesen: per Rechtsklick, mit ⇧⌘R oder über den Knopf oben. Auswahl und Ansicht bleiben dabei erhalten.
+- Der Knopf „Neu einlesen“ bietet jetzt „Ordner neu einlesen“ und „Alles neu einlesen“ (⌘R)
+
+### English
+- Rescan a single folder including its subfolders: right-click it, press ⇧⌘R, or use the button at the top. Your selection and view are kept.
+- The Rescan button now offers “Rescan Folder” and “Rescan Everything” (⌘R)
+
 ## 1.4.3
 ### Deutsch
 - Startseite passt sich schmalen Fenstern an: Laufwerke stehen untereinander, nichts wird mehr abgeschnitten
