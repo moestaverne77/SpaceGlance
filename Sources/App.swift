@@ -72,7 +72,10 @@ struct AppCommands: Commands {
                 if let model { model.showFolderPicker = true } else { openWindow(id: "main") }
             }
                 .keyboardShortcut("o")
-            Button("Neu einlesen") { model?.rescan() }
+            Button("Ordner neu einlesen") { if let model { model.refresh(model.selection) } }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+                .disabled(model?.canRefresh != true)
+            Button("Alles neu einlesen") { model?.rescan() }
                 .keyboardShortcut("r")
                 .disabled(model?.root == nil)
         }

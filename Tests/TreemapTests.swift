@@ -59,6 +59,28 @@ func treemapTests() -> Int {
     let bare = ColumnSizes(root: root) { $0 == "" }
     expect(bare.size(of: root) == 200 && bare.entries(of: folder).map(\.name) == ["ohne"])
 
+    // Einen Ordner neu einlesen: Alles darüber stimmt danach, und Verschwundenes führt zum nächsten Ordner.
+    let top = FileNode(name: "Oben", isDirectory: true)
+    let small = add("klein", 100, to: top, directory: true)
+    let big = add("groß", 500, to: top, directory: true)
+    let deep = add("tief", 500, to: big, directory: true)
+    let file = add("x.dmg", 500, to: deep)
+    top.children.sort { $0.size > $1.size }
+    top.size = 600; top.fileCount = 3; big.fileCount = 1; small.fileCount = 2
+    expect(file.refreshTarget === deep && deep.refreshTarget === deep)
+    expect(big.names(to: file) == ["tief", "x.dmg"] && big.names(to: small) == nil && big.names(to: big) == [])
+    let fresh = FileNode(name: "groß", isDirectory: true, rootURL: URL(fileURLWithPath: "/groß"))
+    let deep2 = add("tief", 30, to: fresh, directory: true)
+    _ = add("y.dmg", 30, to: deep2)
+    fresh.size = 30; fresh.fileCount = 1
+    big.adoptContents(of: fresh)
+    expect(top.size == 130 && top.fileCount == 3 && big.size == 30)
+    expect(top.children.map(\.name) == ["klein", "groß"] && deep2.isInside(top))
+    expect(big.deepest(along: ["tief", "x.dmg"]) === deep2)
+    let part = add("daten", 0, to: add("innen", 0, to: app, directory: true))
+    expect(part.refreshTarget === app)
+    expect(FileNode(name: "Spiel", isDirectory: true, isPackage: true, rootURL: URL(fileURLWithPath: "/Spiel.app")).kindKey == "app")
+
     // Zu kleine Dateien hinterlassen kein Loch, ihre Fläche gehört dem Ordner.
     let crowded = FileNode(name: "Voll", isDirectory: true)
     _ = add("groß", 100_000, to: crowded)

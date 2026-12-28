@@ -12,6 +12,8 @@
 
 Choose a drive or folder, drag a folder into the window, or press ⌘O. Press ⌘N to open more windows for other folders or drives. The total is often lower than what macOS reports as used, for example because of snapshots and protected folders.
 
+If a folder has changed outside SpaceGlance, choose Rescan Folder from its context menu (⇧⌘R). This is much faster than rescanning everything (⌘R). Anything you delete in SpaceGlance disappears from the view by itself.
+
 ## Exploring
 - Each tile is a file or a package; its area shows the space used.
 - Click to select, double-click to zoom in, ⌘↑ to go up one level.

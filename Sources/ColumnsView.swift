@@ -245,7 +245,12 @@ struct StatusLine: View {
     var body: some View {
         let kind = model.filterLabel
         HStack {
-            if let kind, node == nil {
+            if let folder = model.refreshing {
+                ProgressView().controlSize(.small)
+                Text("„\(folder)“ wird neu eingelesen …").lineLimit(1).truncationMode(.middle)
+                Button("Abbrechen") { model.cancelRefresh() }
+                    .buttonStyle(.link)
+            } else if let kind, node == nil {
                 Text("Nur \(kind)").lineLimit(1)
             } else {
                 let shown = node ?? model.zoomRoot

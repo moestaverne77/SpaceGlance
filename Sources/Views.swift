@@ -147,9 +147,13 @@ struct ContentView: View {
         ToolbarItemGroup {
             Button("Ordner öffnen", systemImage: "folder") { model.showFolderPicker = true }
                 .help("Ordner oder Laufwerk einlesen")
-            Button("Neu einlesen", systemImage: "arrow.clockwise") { model.rescan() }
-                .disabled(model.root == nil)
-                .help("Neu einlesen")
+            Menu("Neu einlesen", systemImage: "arrow.clockwise") {
+                Button("Ordner neu einlesen") { model.refresh(model.selection) }
+                    .disabled(!model.canRefresh)
+                Button("Alles neu einlesen") { model.rescan() }
+            }
+            .disabled(model.root == nil)
+            .help("Den ausgewählten Ordner oder alles neu einlesen")
             Button("Aufräumen", systemImage: "sparkles") { openWindow(id: "cleanup") }
                 .help("Aufräumen: typische Platzfresser finden")
             Button("Dubletten", systemImage: "doc.on.doc") { openWindow(id: "duplicates", value: model.id) }
@@ -452,6 +456,8 @@ struct NodeMenu: View {
         Button("Übersicht") { model.previewURL = node.url }
         Button("Im Finder zeigen") { model.reveal(node) }
         Button("Pfad kopieren") { model.copyPath(node) }
+        Button("Ordner neu einlesen") { model.refresh(node) }
+            .disabled(!model.canRefresh)
         Divider()
         Button("In den Papierkorb legen …", role: .destructive) { model.requestTrash(node) }
             .disabled(!model.mayTrash(node))

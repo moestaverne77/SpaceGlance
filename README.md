@@ -30,7 +30,7 @@ Für die Anzeige von „Zuletzt gelöscht“ liest SpaceGlance eine kurzlebige K
 - **Pakete als ein Objekt:** Apps, Fotomediathek und virtuelle Maschinen erscheinen als Ganzes. Ihr Inhalt lässt sich ansehen, ist aber vor dem Löschen geschützt.
 - **Ehrlich gezählt:** Mehrfach verknüpfte Dateien und APFS-Kopien zählen nur einmal.
 
-Ganze Laufwerke oder einzelne Ordner lassen sich einlesen, auch per Drag & Drop. Mehrere Fenster (⌘N) zeigen verschiedene Ordner oder Volumes nebeneinander. Die Leertaste zeigt in Ordnerliste und Spalten eine Vorschau.
+Ganze Laufwerke oder einzelne Ordner lassen sich einlesen, auch per Drag & Drop. Mehrere Fenster (⌘N) zeigen verschiedene Ordner oder Volumes nebeneinander. Die Leertaste zeigt in Ordnerliste und Spalten eine Vorschau. Nach Änderungen genügt es, einen einzelnen Ordner neu einzulesen (⇧⌘R).
 
 ![Spaltenansicht, in jeder Spalte das Größte oben](docs/spalten.png)
 

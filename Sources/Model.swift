@@ -60,6 +60,11 @@ final class AppModel: Identifiable {
     var showFolderPicker = false
     private var kindTotals: [String: KindTotal] = [:]
     private var scanTask: Task<Void, Never>?
+    /// Name des Ordners, der gerade einzeln neu eingelesen wird.
+    private(set) var refreshing: String?
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Zählt mit, was aus dem Baum entfernt wurde, damit ein laufendes Einlesen es nicht zurückbringt.
+    @ObservationIgnored private var removals = 0
 
     var isScanning: Bool { progress != nil }
     var canZoomIn: Bool { selection.map { showsContents($0) && $0 !== zoomRoot } ?? false }
@@ -149,6 +154,7 @@ final class AppModel: Identifiable {
     }
 
     private func clear() {
+        cancelRefresh()
         root = nil; zoomRoot = nil; selection = nil; expanded = []; openedPackages = []; listedPackages = []
         kinds = []; kindTotals = [:]; highlightedKind = nil; previewURL = nil
     }
@@ -162,6 +168,111 @@ final class AppModel: Identifiable {
     func cancelScan() { scanTask?.cancel(); progress = nil }
 
     func rescan() { if let url = root?.url { scan(url) } }
+
+    var canRefresh: Bool { root != nil && refreshing == nil }
+
+    /// Liest nur einen Ordner samt Unterordnern neu ein. Ohne Auswahl den, der gerade vergrößert ist.
+    func refresh(_ node: FileNode?) {
+        guard canRefresh, let root, let target = (node ?? zoomRoot)?.refreshTarget else { return }
+        let manager = FileManager.default, url = target.url
+        // Etwa bei einem abgezogenen Laufwerk. Den Baum dann nicht leeren.
+        guard manager.fileExists(atPath: root.url.path) else {
+            errorMessage = String(localized: "„\(root.displayName)“ ist nicht mehr vorhanden.")
+            return
+        }
+        if target === root { return rescan() }
+
+        refreshing = target.displayName
+        refreshTask = Task {
+            while !Task.isCancelled, self.node(at: url) === target {
+                guard manager.fileExists(atPath: url.path) else {
+                    OpenWindows.shared.forget([url])
+                    break
+                }
+                let before = removals
+                let uncounted = target.uncountedPaths
+                let worker = Task.detached(priority: .userInitiated) {
+                    try Scanner.scan(url, uncounted: uncounted) { _ in }
+                }
+                let result = await withTaskCancellationHandler { try? await worker.value } onCancel: { worker.cancel() }
+                // Eine offene Rückfrage bezieht sich noch auf den alten Eintrag.
+                while !Task.isCancelled, trashCandidate != nil || appToRemove != nil {
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+                guard !Task.isCancelled, let result else { break }
+                // Inzwischen wurde etwas gelöscht oder der Ordner selbst verschwand: noch einmal.
+                if removals != before || !manager.fileExists(atPath: url.path) { continue }
+                replaceContents(of: target, with: result)
+                break
+            }
+            if !Task.isCancelled {
+                refreshing = nil
+                await refreshVolume()
+            }
+        }
+    }
+
+    func cancelRefresh() {
+        refreshTask?.cancel()
+        refreshing = nil
+    }
+
+    /// Auswahl, Vergrößerung und offene Ordner bleiben erhalten, soweit es sie noch gibt.
+    private func replaceContents(of folder: FileNode, with result: ScanResult) {
+        let selected = selection.flatMap { folder.names(to: $0) }
+        let zoomed = zoomRoot.flatMap { folder.names(to: $0) }
+        var open: [ObjectIdentifier] = [], opened: [ObjectIdentifier] = [], listed: [ObjectIdentifier] = []
+        var pairs = [(folder, result.root)]
+        while let (old, new) = pairs.popLast() {
+            for child in old.children where child.isDirectory {
+                let isOpen = expanded.contains(child.id), isOpened = openedPackages.contains(child.id)
+                let isListed = listedPackages.contains(child.id)
+                guard isOpen || isOpened || isListed,
+                      let match = new.children.first(where: { $0.isDirectory && $0.name == child.name }) else { continue }
+                if isOpen { open.append(match.id) }
+                if isOpened { opened.append(match.id) }
+                if isListed { listed.append(match.id) }
+                pairs.append((child, match))
+            }
+        }
+
+        discard(folder.children)
+        for (kind, total) in result.kinds {
+            kindTotals[kind, default: KindTotal()].size += total.size
+            kindTotals[kind, default: KindTotal()].count += total.count
+        }
+        folder.adoptContents(of: result.root)
+        expanded.formUnion(open)
+        openedPackages.formUnion(opened)
+        listedPackages.formUnion(listed)
+        if let zoomed {
+            let node = folder.deepest(along: zoomed)
+            zoomRoot = node.isDirectory ? node : node.parent
+        }
+        if let selected { selection = folder.deepest(along: selected) }
+
+        let path = folder.url.path
+        locked.removeAll { $0 == path || $0.hasPrefix(path + "/") }
+        locked += result.locked
+        updateKinds()
+    }
+
+    /// Zieht Einträge, die aus dem Baum fallen, von den Dateiarten ab und vergisst ihren Zustand.
+    /// Sonst könnte ein neuer Eintrag an derselben Speicheradresse ihn erben.
+    private func discard(_ nodes: [FileNode]) {
+        var removed = nodes
+        while let item = removed.popLast() {
+            if item.isDirectory {
+                expanded.remove(item.id)
+                openedPackages.remove(item.id)
+                listedPackages.remove(item.id)
+                removed.append(contentsOf: item.children)
+            } else {
+                kindTotals[item.kindKey]?.size -= item.size
+                kindTotals[item.kindKey]?.count -= 1
+            }
+        }
+    }
 
     // MARK: Navigation
 
@@ -237,12 +348,12 @@ final class AppModel: Identifiable {
     }
 
     func moveToTrash(_ node: FileNode) {
-        guard mayTrash(node) else { return }
+        guard mayTrash(node), isInTree(node) else { return }
         OpenWindows.shared.forget(trash([node.url]))
     }
 
     func remove(app: FileNode?, leftovers: [URL]) {
-        if let app, !mayTrash(app) { return }
+        if let app, !mayTrash(app) || !isInTree(app) { return }
         let appURL = app?.url
         OpenWindows.shared.forget(trash((appURL.map { [$0] } ?? []) + leftovers, required: appURL))
     }
@@ -316,6 +427,9 @@ final class AppModel: Identifiable {
         return node
     }
 
+    /// Ein Eintrag, der nicht mehr zum Baum gehört, kennt seinen Pfad nicht mehr und darf nie gelöscht werden.
+    private func isInTree(_ node: FileNode) -> Bool { self.node(at: node.url) === node }
+
     /// Nimmt Gelöschtes aus dem Baum, auch wenn es in einem anderen Fenster gelöscht wurde.
     func forget(_ urls: [URL]) {
         for url in urls {
@@ -329,15 +443,8 @@ final class AppModel: Identifiable {
     }
 
     private func removeFromTree(_ node: FileNode) {
-        var removed = [node]
-        while let item = removed.popLast() {
-            if item.isDirectory {
-                removed.append(contentsOf: item.children)
-            } else {
-                kindTotals[item.kindKey]?.size -= item.size
-                kindTotals[item.kindKey]?.count -= 1
-            }
-        }
+        removals += 1
+        discard([node])
         for ancestor in node.ancestors {
             ancestor.size -= node.size
             ancestor.fileCount -= node.fileCount

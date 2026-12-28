@@ -12,6 +12,8 @@
 
 Wähle ein Laufwerk oder einen Ordner, ziehe einen Ordner ins Fenster oder drücke ⌘O. Mit ⌘N öffnest du weitere Fenster für andere Ordner oder Laufwerke. Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner.
 
+Hat sich ein Ordner außerhalb von SpaceGlance geändert, wähle im Kontextmenü „Ordner neu einlesen“ (⇧⌘R). Das geht viel schneller, als alles neu einzulesen (⌘R). Was du in SpaceGlance löschst, verschwindet von selbst aus der Ansicht.
+
 ## Ansehen
 - Jede Kachel ist eine Datei oder ein Paket, die Fläche entspricht dem belegten Platz.
 - Klick wählt aus, Doppelklick vergrößert, ⌘↑ geht eine Ebene höher.

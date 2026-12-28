@@ -34,7 +34,9 @@ final class FileNode: Identifiable, @unchecked Sendable {
         if let parent, parent.isPackage || parent.isInPackage {
             self.kindKey = parent.kindKey
         } else {
-            self.kindKey = isDirectory && !isPackage ? "" : (name as NSString).pathExtension.lowercased()
+            // Der Name der Wurzel ist der angezeigte, und dem kann die Endung fehlen.
+            let file = rootURL?.lastPathComponent ?? name
+            self.kindKey = isDirectory && !isPackage ? "" : (file as NSString).pathExtension.lowercased()
         }
         self.name = name
         self.rootURL = rootURL
@@ -56,6 +58,58 @@ final class FileNode: Identifiable, @unchecked Sendable {
     }
 
     func isInside(_ other: FileNode) -> Bool { self === other || ancestors.contains { $0 === other } }
+}
+
+// MARK: Teile neu einlesen
+
+extension FileNode {
+    /// Was neu eingelesen wird, wenn dieser Eintrag gemeint ist: der Ordner selbst oder der, in dem er liegt.
+    /// Pakete immer als Ganzes, denn ihr Inhalt zählt zusammen.
+    var refreshTarget: FileNode {
+        ([self] + ancestors).last { $0.isPackage } ?? (isDirectory ? self : parent ?? self)
+    }
+
+    /// Die Namen auf dem Weg von diesem Ordner zu `node`. nil, wenn `node` nicht darin liegt.
+    func names(to node: FileNode) -> [String]? {
+        guard node.isInside(self) else { return nil }
+        return ([node] + node.ancestors).prefix { $0 !== self }.reversed().map(\.name)
+    }
+
+    /// Folgt den Namen so weit, wie es sie noch gibt.
+    func deepest(along names: [String]) -> FileNode {
+        var node = self
+        for name in names {
+            guard let child = node.children.first(where: { $0.name == name }) else { break }
+            node = child
+        }
+        return node
+    }
+
+    /// Pfade von Dateien, die nichts zur Summe beitragen, etwa weil ihr Klon schon woanders zählt.
+    var uncountedPaths: Set<String> {
+        var paths = Set<String>()
+        var folders = [self]
+        while let folder = folders.popLast() {
+            for child in folder.children {
+                if child.isDirectory { folders.append(child) } else if child.size == 0 { paths.insert(child.url.path) }
+            }
+        }
+        return paths
+    }
+
+    /// Übernimmt den Inhalt eines frisch eingelesenen Ordners und berichtigt alle Ordner darüber.
+    func adoptContents(of fresh: FileNode) {
+        let sizeChange = fresh.size - size, countChange = fresh.fileCount - fileCount
+        children = fresh.children
+        for child in children { child.parent = self }
+        size = fresh.size
+        fileCount = fresh.fileCount
+        for ancestor in ancestors {
+            ancestor.size += sizeChange
+            ancestor.fileCount += countChange
+            ancestor.children.sort { $0.size > $1.size }
+        }
+    }
 }
 
 struct ScanProgress: Sendable {
@@ -87,7 +141,9 @@ enum Scanner {
     private static let skippedPaths: Set<String> = ["/.nofollow", "/.resolve", "/.vol", "/dev", "/System/Volumes"]
 
     /// Liest den Baum ohne Rekursion ein, damit auch sehr tiefe Ordner den Stapel nicht sprengen.
-    static func scan(_ rootURL: URL, progress: @Sendable (ScanProgress) -> Void) throws -> ScanResult {
+    /// - Parameter uncounted: Beim Einlesen eines Teils die Dateien, deren Platz schon außerhalb zählt.
+    static func scan(_ rootURL: URL, uncounted: Set<String> = [],
+                     progress: @Sendable (ScanProgress) -> Void) throws -> ScanResult {
         let manager = FileManager.default
         let rootIsPackage = (try? rootURL.resourceValues(forKeys: keys))?.isPackage == true
         let root = FileNode(name: manager.displayName(atPath: rootURL.path), isDirectory: true,
@@ -145,6 +201,8 @@ enum Scanner {
                            !clones.insert(id).inserted {
                             bytes = 0
                         }
+                        let isShared = (values.linkCount ?? 1) > 1 || values.mayShareFileContent == true
+                        if isShared, !uncounted.isEmpty, uncounted.contains(node.url.path) { bytes = 0 }
                         node.size = bytes
                         kinds[node.kindKey, default: KindTotal()].size += bytes
                         kinds[node.kindKey, default: KindTotal()].count += 1

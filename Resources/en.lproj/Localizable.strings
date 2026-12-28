@@ -251,3 +251,9 @@
 "Caches, Protokolle und Installationsdateien liegen in deinem Benutzerordner. SpaceGlance darf ihn erst lesen, wenn du ihn freigibst." = "Caches, logs, and installer files are in your home folder. SpaceGlance can read it only after you grant access.";
 "In den Einstellungen (⌘,) wählst du die Sprache. Updates kommen über den App Store." = "Choose the language in Settings (⌘,). Updates come through the App Store.";
 "SpaceGlance liest nur Ordner und Laufwerke, die du freigibst, und merkt sich die Freigabe." = "SpaceGlance reads only the folders and drives you grant access to, and remembers your choice.";
+"Ordner neu einlesen" = "Rescan Folder";
+"Alles neu einlesen" = "Rescan Everything";
+"Den ausgewählten Ordner oder alles neu einlesen" = "Rescan the selected folder or everything";
+"„%@“ ist nicht mehr vorhanden." = "“%@” no longer exists.";
+"„%@“ wird neu eingelesen …" = "Rescanning “%@” …";
+"Hat sich ein Ordner außerhalb von SpaceGlance geändert, wähle im Kontextmenü „Ordner neu einlesen“ (⇧⌘R). Das geht viel schneller, als alles neu einzulesen (⌘R)." = "If a folder has changed outside SpaceGlance, choose Rescan Folder from its context menu (⇧⌘R). This is much faster than rescanning everything (⌘R).";

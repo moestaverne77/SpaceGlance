@@ -24,6 +24,7 @@ struct HelpTopic: Identifiable {
             String(localized: "Wähle auf der Startseite ein Laufwerk oder einen Ordner. Du kannst auch einen Ordner in das Fenster ziehen oder ⌘O drücken."),
             String(localized: "Mit ⌘N öffnest du weitere Fenster, zum Beispiel um zwei Ordner oder Laufwerke zu vergleichen."),
             String(localized: "Beim Einlesen eines ganzen Laufwerks zeigt ein Balken, wie weit SpaceGlance ungefähr ist."),
+            String(localized: "Hat sich ein Ordner außerhalb von SpaceGlance geändert, wähle im Kontextmenü „Ordner neu einlesen“ (⇧⌘R). Das geht viel schneller, als alles neu einzulesen (⌘R)."),
             String(localized: "Die Summe liegt oft unter dem, was macOS als belegt meldet, etwa wegen Schnappschüssen und geschützter Ordner."),
             String(localized: "Ein Klick auf „Nicht eingelesen“ im Balken erklärt, was dort fehlt, zum Beispiel andere Volumes auf derselben Platte.")
         ]),
