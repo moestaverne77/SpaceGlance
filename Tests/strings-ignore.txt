@@ -51,7 +51,6 @@ checkUpdates
 com.apple.InstallAssistant
 com.apple.Safari
 https://api.github.com/repos/%@/releases/latest
-lastUpdateCheck
 moestaverne77/SpaceGlance
 skippedVersion
 tell application \"Finder\" to delete {%@}
@@ -89,3 +88,5 @@ viewMode
 columnWidth
 https://paypal.me/%@
 grantedFolders
+announcedAt
+announcedVersion

@@ -34,7 +34,7 @@ Hat sich ein Ordner außerhalb von SpaceGlance geändert, wähle im Kontextmenü
 - **Pakete** (Apps, Fotomediathek, virtuelle Maschinen) sind ein Objekt. In ihrem Inhalt löscht SpaceGlance selbst nichts.
 
 ## Updates und Sprache
-In den Einstellungen (⌘,) wählst du die Sprache und die Updatesuche. Eine neue Version wird erst nach deiner Bestätigung installiert.
+In den Einstellungen (⌘,) wählst du die Sprache und die Updatesuche. SpaceGlance sucht beim Start und danach alle sechs Stunden. Gibt es etwas Neues, öffnet sich ein Fenster, und unten links steht ein Knopf, bis du das Update installierst oder überspringst. Eine neue Version wird erst nach deiner Bestätigung installiert.
 
 ## Unterstützen
 SpaceGlance ist kostenlos, der Quellcode ist einsehbar. Wenn es dir gefällt, spendiere gern einen Kaffee über [PayPal](https://paypal.me/moestaverne). In der App findest du den Knopf unten links und unter *Hilfe › SpaceGlance unterstützen*. Er öffnet nur den Browser.

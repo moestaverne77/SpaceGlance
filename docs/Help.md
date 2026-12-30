@@ -34,7 +34,7 @@ If a folder has changed outside SpaceGlance, choose Rescan Folder from its conte
 - **Packages** (apps, Photos library, virtual machines) are one item. SpaceGlance itself never deletes anything inside them.
 
 ## Updates and language
-In Settings (⌘,) you choose the language and update checks. A new version is installed only after you confirm.
+In Settings (⌘,) you choose the language and update checks. SpaceGlance checks at launch and every six hours after that. When there is something new, a window opens, and a button stays at the bottom left until you install or skip the update. A new version is installed only after you confirm.
 
 ## Support
 SpaceGlance is free, and its source code is available to view. If you like it, buy me a coffee via [PayPal](https://paypal.me/moestaverne). In the app, the button is at the bottom left and under *Help › Support SpaceGlance*. It only opens your browser.

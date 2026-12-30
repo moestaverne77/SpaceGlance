@@ -53,7 +53,7 @@ struct SettingsView: View {
             }
             #if !APPSTORE
             Section("Updates") {
-                Toggle("Beim Start nach Updates suchen", isOn: $checkUpdates)
+                Toggle("Automatisch nach Updates suchen", isOn: $checkUpdates)
                 HStack {
                     Button("Jetzt nach Updates suchen") { Task { await updates.check(manual: true) } }
                         .disabled(updates.checking)

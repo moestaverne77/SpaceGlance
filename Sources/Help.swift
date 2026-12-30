@@ -72,7 +72,7 @@ struct HelpTopic: Identifiable {
             full(String(localized: "Für „In Fotos zeigen“ und „In Fotos löschen“ fragt macOS beim ersten Mal, ob SpaceGlance Fotos steuern und auf deine Fotos zugreifen darf."))
         ]),
         HelpTopic(id: 8, title: String(localized: "Updates und Sprache"), symbol: "gearshape", paragraphs: [
-            full(String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird.")),
+            full(String(localized: "In den Einstellungen (⌘,) wählst du die Sprache und ob SpaceGlance automatisch nach Updates sucht, beim Start und danach alle sechs Stunden.")),
             store(String(localized: "In den Einstellungen (⌘,) wählst du die Sprache. Updates kommen über den App Store.")),
             full(String(localized: "Eine neue Version installiert SpaceGlance erst nach deiner Bestätigung und nur, wenn Signatur und Notarisierung stimmen."))
         ])

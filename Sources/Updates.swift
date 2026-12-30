@@ -3,7 +3,8 @@ import SwiftUI
 
 enum Pref {
     static let checkUpdates = "checkUpdates"
-    static let lastUpdateCheck = "lastUpdateCheck"
+    static let announcedVersion = "announcedVersion"
+    static let announcedAt = "announcedAt"
     static let skippedVersion = "skippedVersion"
 }
 
@@ -27,7 +28,11 @@ final class UpdateChecker: ObservableObject {
     nonisolated static let repo = "moestaverne77/SpaceGlance"
 
     @Published var pending: UpdateOutcome?     // wird als Hinweis angezeigt, sobald die App nichts anderes tut
+    /// Die neue Version, solange sie weder installiert noch übersprungen ist. Dafür steht ein Knopf in der Seitenleiste.
+    @Published private(set) var newer: UpdateInfo?
     @Published var checking = false
+    private var nextCheck = Date.distantPast
+    private var watcher: Task<Void, Never>?
     @Published var lastMessage: String?
 
     var currentVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0" }
@@ -71,36 +76,62 @@ final class UpdateChecker: ObservableObject {
         }
     }
 
-    /// Beim Start: höchstens alle 12 Stunden und nur, wenn es in den Einstellungen nicht abgeschaltet ist.
-    func autoCheckIfNeeded() async {
-        guard UserDefaults.standard.object(forKey: Pref.checkUpdates) as? Bool ?? true else { return }
-        let last = UserDefaults.standard.double(forKey: Pref.lastUpdateCheck)
-        if last > 0, Date().timeIntervalSince1970 - last < 12 * 3600 { return }
-        await check(manual: false)
+    /// Sucht beim Start und danach alle sechs Stunden, solange die App läuft. In den Einstellungen abschaltbar.
+    func watch() {
+        guard watcher == nil else { return }
+        watcher = Task {
+            while !Task.isCancelled {
+                let isOn = UserDefaults.standard.object(forKey: Pref.checkUpdates) as? Bool ?? true
+                if isOn, Date() >= nextCheck { await check(manual: false) }
+                // Kurz genug, dass es auch nach dem Ruhezustand oder dem Einschalten bald weitergeht.
+                try? await Task.sleep(for: .seconds(600))
+            }
+        }
+    }
+
+    /// Das Fenster öffnet sich von selbst höchstens einmal am Tag. Dazwischen erinnert nur der Knopf.
+    static func mayAnnounce(_ version: String, defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
+        let last = Date(timeIntervalSince1970: defaults.double(forKey: Pref.announcedAt))
+        return defaults.string(forKey: Pref.announcedVersion) != version || now.timeIntervalSince(last) >= 24 * 3600
+    }
+
+    /// Zeigt das Update-Fenster zur bekannten neuen Version.
+    func announce(_ info: UpdateInfo) {
+        UserDefaults.standard.set(info.version, forKey: Pref.announcedVersion)
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Pref.announcedAt)
+        pending = .available(info)
     }
 
     func check(manual: Bool) async {
         if checking { return }
         checking = true
         defer { checking = false }
-        if !manual { UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Pref.lastUpdateCheck) }
 
         let outcome = await Self.fetch(current: currentVersion)
+        nextCheck = Date().addingTimeInterval(6 * 3600)
         switch outcome {
         case .available(let info):
             lastMessage = String(localized: "Neue Version \(info.version) verfügbar.")
-            if manual || UserDefaults.standard.string(forKey: Pref.skippedVersion) != info.version { pending = outcome }
+            let skipped = UserDefaults.standard.string(forKey: Pref.skippedVersion) == info.version
+            newer = skipped ? nil : info
+            if manual || (!skipped && Self.mayAnnounce(info.version)) { announce(info) }
         case .upToDate(let c):
             lastMessage = String(localized: "Du hast die neueste Version (\(c)).")
+            newer = nil
             if manual { pending = outcome }
         case .failed(let m):
             lastMessage = m
+            // Oft fehlt nur kurz das Netz.
+            nextCheck = Date().addingTimeInterval(30 * 60)
             if manual { pending = outcome }      // beim automatischen Suchen bleibt ein Fehler still
         }
     }
 
     func open(_ info: UpdateInfo) { NSWorkspace.shared.open(info.url) }
-    func skip(_ info: UpdateInfo) { UserDefaults.standard.set(info.version, forKey: Pref.skippedVersion) }
+    func skip(_ info: UpdateInfo) {
+        UserDefaults.standard.set(info.version, forKey: Pref.skippedVersion)
+        newer = nil
+    }
 
     // MARK: Abruf
 
@@ -229,6 +260,26 @@ private struct UpdateNotice: ViewModifier {
             } message: {
                 Text(updates.message)
             }
+    }
+}
+
+/// Steht in der Seitenleiste, bis die neue Version installiert oder übersprungen ist.
+struct UpdateButton: View {
+    @ObservedObject private var updates = UpdateChecker.shared
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        if let info = updates.newer {
+            Button {
+                updates.announce(info)
+                openWindow(id: "update")
+            } label: {
+                Label("Update auf Version \(info.version) …", systemImage: "arrow.down.circle.fill").lineLimit(1)
+            }
+            .buttonStyle(.borderedProminent)
+            .help("Zeigt, was neu ist, und installiert die neue Version")
+            .padding(.top, 12)
+        }
     }
 }
 

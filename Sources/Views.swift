@@ -43,7 +43,7 @@ struct ContentView: View {
             Task { await model.refreshVolume() }
         }
         #if !APPSTORE
-        .task { await UpdateChecker.shared.autoCheckIfNeeded() }
+        .onAppear { UpdateChecker.shared.watch() }
         #endif
         .sheet(item: $model.appToRemove) { RemoveAppView(model: model, node: $0) }
         .confirmationDialog(String(localized: "„\(model.trashCandidate?.displayName ?? "")“ in den Papierkorb legen?"),
@@ -324,6 +324,7 @@ struct SidebarView: View {
                 VStack(spacing: 0) {
                     Divider()
                     #if !APPSTORE
+                    UpdateButton()
                     SupportButton().padding(.top, 12)
                     #endif
                     if let volume = model.volume { StorageBar(model: model, volume: volume) } else { Spacer().frame(height: 12) }

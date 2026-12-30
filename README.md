@@ -14,7 +14,7 @@ Gefällt dir SpaceGlance? [Spendiere gern einen Kaffee über PayPal](https://pay
 
 Voraussetzung: macOS 27.
 
-Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Ins Netz geht SpaceGlance nur, um auf GitHub nach Updates zu suchen und sie nach deiner Bestätigung zu laden. Die Suche beim Start kannst du in den Einstellungen abschalten.
+Für ein vollständiges Ergebnis braucht SpaceGlance den **Festplattenvollzugriff** (*Systemeinstellungen › Datenschutz & Sicherheit*). Die App liest dafür Namen und Größen der Dateien und überträgt nichts davon. Ins Netz geht SpaceGlance nur, um auf GitHub nach Updates zu suchen und sie nach deiner Bestätigung zu laden. Die automatische Suche kannst du in den Einstellungen abschalten.
 
 Für die Anzeige von „Zuletzt gelöscht“ liest SpaceGlance eine kurzlebige Kopie der Fotos-Datenbank. Den Zugriff auf deine Fotos erfragt macOS erst, wenn du ein Foto löschen willst.
 

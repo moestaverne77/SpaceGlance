@@ -18,7 +18,7 @@
 "Aufräumen: typische Platzfresser finden" = "Clean Up: find typical space hogs";
 "Ausgewählt: %@" = "Selected: %@";
 "Beim Einlesen eines ganzen Laufwerks zeigt ein Balken, wie weit SpaceGlance ungefähr ist." = "When scanning a whole drive, a progress bar shows roughly how far SpaceGlance has come.";
-"Beim Start nach Updates suchen" = "Check for updates at launch";
+"Automatisch nach Updates suchen" = "Check for updates automatically";
 "Beim ersten Löschen mit Administratorrechten fragt macOS, ob SpaceGlance den Finder steuern darf." = "The first time you delete something that needs administrator rights, macOS asks whether SpaceGlance may control the Finder.";
 "Berechtigungen" = "Permissions";
 "Dafür fragt SpaceGlance die öffentliche Release-Seite auf GitHub ab. Dabei sieht GitHub deine IP-Adresse; von deinen Dateien wird nichts übertragen." = "To do this, SpaceGlance queries the public release page on GitHub. GitHub sees your IP address; nothing about your files is sent.";
@@ -59,7 +59,7 @@
 "Im Finder zeigen" = "Show in Finder";
 "Im Finder öffnen" = "Open in Finder";
 "In Fotos öffnen" = "Open in Photos";
-"In den Einstellungen (⌘,) wählst du die Sprache und ob beim Start nach Updates gesucht wird." = "In Settings (⌘,) you choose the language and whether to check for updates at launch.";
+"In den Einstellungen (⌘,) wählst du die Sprache und ob SpaceGlance automatisch nach Updates sucht, beim Start und danach alle sechs Stunden." = "In Settings (⌘,) you choose the language and whether SpaceGlance checks for updates automatically, at launch and every six hours after that.";
 "In den Papierkorb legen" = "Move to Trash";
 "In den Papierkorb legen …" = "Move to Trash…";
 "Installationsdateien" = "Installer files";
@@ -257,3 +257,5 @@
 "„%@“ ist nicht mehr vorhanden." = "“%@” no longer exists.";
 "„%@“ wird neu eingelesen …" = "Rescanning “%@” …";
 "Hat sich ein Ordner außerhalb von SpaceGlance geändert, wähle im Kontextmenü „Ordner neu einlesen“ (⇧⌘R). Das geht viel schneller, als alles neu einzulesen (⌘R)." = "If a folder has changed outside SpaceGlance, choose Rescan Folder from its context menu (⇧⌘R). This is much faster than rescanning everything (⌘R).";
+"Update auf Version %@ …" = "Update to Version %@…";
+"Zeigt, was neu ist, und installiert die neue Version" = "Shows what's new and installs the new version";
