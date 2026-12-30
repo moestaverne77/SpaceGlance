@@ -1,5 +1,16 @@
 # Versionsverlauf / Changelog
 
+## 1.5.1
+### Deutsch
+- SpaceGlance bemerkt neue Versionen jetzt zuverlässiger: Es sucht bei jedem Start und danach alle sechs Stunden, solange es läuft
+- Nach „Später“ erinnert unten links ein Knopf an das Update, bis du es installierst oder überspringst
+- Die automatische Suche lässt sich weiterhin in den Einstellungen abschalten
+
+### English
+- SpaceGlance now notices new versions more reliably: it checks at every launch and then every six hours while it is running
+- After you choose Later, a button at the bottom left reminds you of the update until you install or skip it
+- You can still turn off automatic checks in Settings
+
 ## 1.5.0
 ### Deutsch
 - Einzelne Ordner samt Unterordnern neu einlesen: per Rechtsklick, mit ⇧⌘R oder über den Knopf oben. Auswahl und Ansicht bleiben dabei erhalten.
